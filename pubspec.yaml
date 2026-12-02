@@ -1,7 +1,7 @@
 name: campus_escape
 description: "Campus Escape — escape room mobile untuk siswa SMA yang berkunjung ke SoCS Binus Bekasi."
 publish_to: 'none'
-version: 0.9.3
+version: 0.9.4
 
 environment:
   sdk: '>=3.13.0 <4.0.0'
@@ -41,3 +41,6 @@ flutter:
     - assets/images/logos/
     - assets/images/lecturers/
     - assets/video/
+    # Font dibundel (Space Grotesk, Manrope, JetBrains Mono): google_fonts memakai
+    # file ini lebih dulu, jadi tidak perlu internet saat app pertama dibuka.
+    - assets/google_fonts/

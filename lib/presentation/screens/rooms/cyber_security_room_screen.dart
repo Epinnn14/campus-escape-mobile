@@ -16,7 +16,8 @@ import '../../widgets/room_scaffold.dart';
 /// benar-benar mencoba, bukan menghafal angka. Maksimal 10 putaran.
 /// Tahap 2: pilih password yang paling aman.
 /// Tahap 3: "Tangkap pesan jebakan" — nilai 4 pesan masuk, mana yang aman dan
-/// mana yang phishing. Urutan pesan diacak tiap kali ruangan dibuka.
+/// mana yang phishing. Tiap kali ruangan dibuka diambil 2 jebakan + 2 aman
+/// secara acak dari 10 pesan, jadi tidak bisa dihafal.
 class CyberSecurityRoomScreen extends StatefulWidget {
   const CyberSecurityRoomScreen({super.key});
 
@@ -37,16 +38,11 @@ class _CyberSecurityRoomScreenState extends State<CyberSecurityRoomScreen> {
   static const _maxShift = 10;
   static const _passwords = ['binus123', 'Kampus@Bekasi#2026', 'password'];
   static const _passwordCorrect = 1;
-  static const _inbox = [
+  static const _phishingPool = [
     _Inbox(
       'Undian Kampus',
       'Selamat, kamu menang iPhone! Klaim sekarang di binus-hadiah.xyz dan masukkan password-mu.',
       phishing: true,
-    ),
-    _Inbox(
-      'Dosen Algoritma',
-      'Pengingat: kelas besok pindah ke Lab 3 lantai 2. Sampai jumpa jam 9.',
-      phishing: false,
     ),
     _Inbox(
       'Admin (nomor tak dikenal)',
@@ -54,8 +50,45 @@ class _CyberSecurityRoomScreenState extends State<CyberSecurityRoomScreen> {
       phishing: true,
     ),
     _Inbox(
+      'Beasiswa (b1nus-info.xyz)',
+      'Kamu lolos beasiswa penuh! Kirim foto KTP dan nomor rekening dalam 1 jam, kalau tidak beasiswanya hangus.',
+      phishing: true,
+    ),
+    _Inbox(
+      'Teman (akun baru)',
+      'Ini aku, HP-ku hilang. Tolong kirimkan kode 6 angka yang barusan masuk ke nomormu ya, penting!',
+      phishing: true,
+    ),
+    _Inbox(
+      'Kurir Paket',
+      'Paketmu tertahan. Install aplikasi "CekResi.apk" dari lampiran pesan ini supaya paket bisa dikirim.',
+      phishing: true,
+    ),
+  ];
+  static const _safePool = [
+    _Inbox(
+      'Dosen Algoritma',
+      'Pengingat: kelas besok pindah ke Lab 3 lantai 2. Sampai jumpa jam 9.',
+      phishing: false,
+    ),
+    _Inbox(
       'Perpustakaan',
       'Buku yang kamu pinjam jatuh tempo hari Jumat. Kembalikan di meja depan ya.',
+      phishing: false,
+    ),
+    _Inbox(
+      'Ketua Kelas',
+      'Besok kumpul jam 8 di lobi untuk foto angkatan. Pakai kemeja putih ya.',
+      phishing: false,
+    ),
+    _Inbox(
+      'Admin Lab Komputer',
+      'Lab 2 ditutup Sabtu ini untuk perawatan. Praktikum dipindah ke Lab 4.',
+      phishing: false,
+    ),
+    _Inbox(
+      'Kantin Kampus',
+      'Menu hari ini: nasi goreng dan es teh. Kantin buka sampai jam 4 sore.',
       phishing: false,
     ),
   ];
@@ -65,9 +98,9 @@ class _CyberSecurityRoomScreenState extends State<CyberSecurityRoomScreen> {
   int _shift = 0;
   int? _password;
 
-  /// Urutan tampil pesan (indeks ke [_inbox]) dan penilaian pemain per pesan:
-  /// true = jebakan, false = aman, null = belum dinilai.
-  late List<int> _inboxOrder;
+  /// 4 pesan yang tampil kali ini dan penilaian pemain per pesan (indeks ke
+  /// [_inbox]): true = jebakan, false = aman, belum ada = belum dinilai.
+  late List<_Inbox> _inbox;
   final Map<int, bool> _verdicts = {};
 
   RoomMeta get _meta => RoomCatalog.byId(RoomId.bonusCyber);
@@ -80,14 +113,14 @@ class _CyberSecurityRoomScreenState extends State<CyberSecurityRoomScreen> {
     _newSecret();
   }
 
-  /// Pilih jarak geser acak 1..10, sandikan kata rahasianya, acak urutan pesan.
+  /// Pilih jarak geser acak 1..10, sandikan kata rahasianya, ambil 4 pesan acak.
   void _newSecret() {
     final rnd = Random();
     _secretShift = 1 + rnd.nextInt(_maxShift);
     _cipherText = CipherEngine.shift(_plainText, _secretShift);
     _shift = 0;
     _password = null;
-    _inboxOrder = List.generate(_inbox.length, (i) => i)..shuffle(rnd);
+    _inbox = InboxEngine.pick<_Inbox>(phishing: _phishingPool, safe: _safePool, rnd: rnd);
     _verdicts.clear();
   }
 
@@ -102,13 +135,13 @@ class _CyberSecurityRoomScreenState extends State<CyberSecurityRoomScreen> {
     if (_verdicts.length < _inbox.length) {
       return RoomCheckIncomplete('Password aman! Tinggal tahap 3: masih ${_inbox.length - _verdicts.length} pesan yang belum kamu nilai.');
     }
-    var wrong = 0;
-    for (var i = 0; i < _inbox.length; i++) {
-      if (_verdicts[i] != _inbox[i].phishing) wrong++;
-    }
+    final wrong = InboxEngine.wrongCount(
+      isPhishing: [for (final m in _inbox) m.phishing],
+      verdicts: [for (var i = 0; i < _inbox.length; i++) _verdicts[i]],
+    );
     if (wrong > 0) {
       return RoomCheckWrong(
-        '$wrong pesan salah kamu nilai. Ciri jebakan: minta password atau kode OTP, mengancam dan terburu-buru, atau memakai link yang bukan alamat resmi.',
+        '$wrong pesan salah kamu nilai. Ciri jebakan: minta password, kode OTP, atau data pribadi; mengancam dan terburu-buru; alamat pengirim atau link bukan yang resmi; atau menyuruh install aplikasi.',
       );
     }
     return const RoomCheckCorrect('Brankas terbuka! Sandi terpecahkan, password kuat, jebakan terdeteksi — kampus aman di tanganmu.');
@@ -126,7 +159,7 @@ class _CyberSecurityRoomScreenState extends State<CyberSecurityRoomScreen> {
       hints: const [
         'Sandi Caesar menggeser setiap huruf dengan jarak yang sama. Coba naikkan angkanya satu per satu (maksimal 10) dan lihat kotak hasilnya.',
         'Kata rahasianya adalah nama kampus tempat kamu berada sekarang, 5 huruf: geser sampai huruf pertamanya jadi "B". Password paling aman adalah yang panjang dan ada simbolnya.',
-        'Pesan jebakan (phishing) biasanya meminta password atau kode OTP, mengancam supaya kamu terburu-buru, atau memberi link yang bukan alamat resmi. Dua dari empat pesan adalah jebakan.',
+        'Pesan jebakan (phishing) biasanya meminta password, kode OTP, atau data pribadi, mengancam supaya kamu terburu-buru, memakai alamat atau link yang bukan resmi, atau menyuruh install aplikasi. Dua dari empat pesan adalah jebakan.',
       ],
       modeLabel: 'Tap − / +',
       stageCount: 3,
@@ -229,7 +262,7 @@ class _CyberSecurityRoomScreenState extends State<CyberSecurityRoomScreen> {
                   style: AppTypography.caption,
                 ),
                 const SizedBox(height: AppSpacing.xs),
-                for (final i in _inboxOrder) ...[
+                for (var i = 0; i < _inbox.length; i++) ...[
                   _InboxCard(
                     message: _inbox[i],
                     verdict: _verdicts[i],

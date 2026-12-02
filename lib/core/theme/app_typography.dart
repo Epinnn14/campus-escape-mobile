@@ -4,9 +4,11 @@ import 'app_colors.dart';
 
 /// Type scale — Space Grotesk untuk judul & angka, Manrope untuk body.
 ///
-/// Catatan offline-first: google_fonts fetch + cache font saat pertama
-/// dipakai. Untuk build final di booth tanpa internet, bundle font ke
-/// `assets/fonts/` dan ganti `GoogleFonts.x(` dengan `TextStyle(fontFamily:`.
+/// Offline: file font yang dipakai di sini dibundel di `assets/google_fonts/`
+/// (SpaceGrotesk-Bold, Manrope-Regular/Medium/SemiBold/Bold,
+/// JetBrainsMono-Medium). google_fonts memakai file itu lebih dulu, jadi tidak
+/// perlu internet. Kalau menambah weight/keluarga baru, tambahkan juga file
+/// `<Keluarga>-<Weight>.ttf`-nya; kalau tidak, varian itu diunduh saat dipakai.
 abstract class AppTypography {
   static TextStyle _grotesk({
     required double size,

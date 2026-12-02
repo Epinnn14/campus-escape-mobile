@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart' show LicenseEntryWithLineBreaks, LicenseRegistry;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'app.dart';
@@ -19,6 +20,14 @@ Future<void> main() async {
       systemNavigationBarIconBrightness: Brightness.light,
     ),
   );
+
+  // Lisensi font yang dibundel di assets/google_fonts/ (SIL Open Font License).
+  LicenseRegistry.addLicense(() async* {
+    for (final name in const ['SpaceGrotesk', 'Manrope', 'JetBrainsMono']) {
+      final text = await rootBundle.loadString('assets/google_fonts/OFL-$name.txt');
+      yield LicenseEntryWithLineBreaks(['google_fonts ($name)'], text);
+    }
+  });
 
   final storage = LocalStorageService();
   await storage.init();

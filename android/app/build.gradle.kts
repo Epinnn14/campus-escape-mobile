@@ -1,8 +1,23 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+// Kunci rilis, supaya APK baru bisa di-install menimpa versi lama:
+// - lokal : android/key.properties (storeFile, storePassword, keyAlias, keyPassword)
+// - CI    : file android/app/upload-keystore.jks + env ANDROID_KEYSTORE_PASSWORD
+// Kalau tidak ada dua-duanya, build rilis memakai debug key seperti sebelumnya.
+val keystoreProps = Properties().apply {
+    val f = rootProject.file("key.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+val releaseStoreFile = file(keystoreProps.getProperty("storeFile") ?: "upload-keystore.jks")
+val releaseStorePassword: String? =
+    keystoreProps.getProperty("storePassword") ?: System.getenv("ANDROID_KEYSTORE_PASSWORD")
+val hasReleaseKey = releaseStoreFile.exists() && !releaseStorePassword.isNullOrEmpty()
 
 android {
     namespace = "com.campusescape.campus_escape"
@@ -30,11 +45,22 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (hasReleaseKey) {
+            create("release") {
+                storeFile = releaseStoreFile
+                storePassword = releaseStorePassword
+                keyAlias = keystoreProps.getProperty("keyAlias") ?: "upload"
+                // Keystore PKCS12: password kunci = password keystore.
+                keyPassword = keystoreProps.getProperty("keyPassword") ?: releaseStorePassword
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // Tanpa kunci rilis: debug key, supaya `flutter run --release` tetap jalan.
+            signingConfig = signingConfigs.getByName(if (hasReleaseKey) "release" else "debug")
         }
     }
 }

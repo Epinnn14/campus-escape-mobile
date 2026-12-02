@@ -5,6 +5,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../data/models/room_meta.dart';
+import '../../../domain/engines/puzzle_engine.dart';
 import '../../widgets/buttons.dart';
 import '../../widgets/common.dart';
 import '../../widgets/room_scaffold.dart';
@@ -168,28 +169,18 @@ class _AiLabRoomScreenState extends State<AiLabRoomScreen> {
   }
 
   /// "Melatih" AI dari label pemain, lalu biarkan AI menebak semua contoh uji.
-  ///
-  /// Aturannya sederhana dan bisa dijelaskan ke pemain:
-  /// - hewan yang dipelajari dari ≥ 2 contoh benar → AI menebaknya benar;
-  /// - hanya 1 contoh benar → AI masih ragu, salah di setiap contoh kedua;
-  /// - 0 contoh benar → AI belum kenal, selalu salah.
-  /// Saat salah, AI menebak hewan yang paling sering ia lihat ketika latihan.
+  /// Aturan tebakannya ada di [AiLabEngine] (dan diuji di test/room_logic_test.dart).
   void _runAi() {
-    final learned = {for (final a in _Animal.values) a: 0};
-    for (var i = 0; i < _train.length; i++) {
-      if (_trainAnswers[i] == _train[i].animal) {
-        learned[_train[i].animal] = learned[_train[i].animal]! + 1;
-      }
-    }
-    final ranked = [..._Animal.values]..sort((a, b) => learned[b]!.compareTo(learned[a]!));
-    final seen = <_Animal, int>{};
-    final guesses = <_Animal>[];
-    for (final clue in _test) {
-      final n = seen.update(clue.animal, (v) => v + 1, ifAbsent: () => 0);
-      final known = learned[clue.animal]!;
-      final right = known >= 2 || (known == 1 && n.isEven);
-      guesses.add(right ? clue.animal : ranked.firstWhere((a) => a != clue.animal));
-    }
+    final learned = AiLabEngine.learned<_Animal>(
+      labels: _Animal.values,
+      truth: [for (final c in _train) c.animal],
+      answers: _trainAnswers,
+    );
+    final guesses = AiLabEngine.guesses<_Animal>(
+      labels: _Animal.values,
+      learned: learned,
+      testTruth: [for (final c in _test) c.animal],
+    );
     _learned = learned;
     _aiGuess = guesses;
     _testAnswers = List<_Animal?>.of(guesses);
@@ -362,15 +353,16 @@ class _AiLabRoomScreenState extends State<AiLabRoomScreen> {
           const SizedBox(height: AppSpacing.sm),
           Wrap(
             alignment: WrapAlignment.center,
-            spacing: 4,
-            runSpacing: 4,
             children: [
               for (var i = 0; i < _items.length; i++)
+                // Area sentuh 40 px; bulatan yang terlihat 28 px.
                 GestureDetector(
+                  behavior: HitTestBehavior.opaque,
                   onTap: () => setState(() => _index = i),
                   child: Container(
-                    width: 24,
-                    height: 24,
+                    width: 28,
+                    height: 28,
+                    margin: const EdgeInsets.all(6),
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: i == _index ? AppColors.surfaceRaised : AppColors.surfaceDim,
@@ -385,7 +377,7 @@ class _AiLabRoomScreenState extends State<AiLabRoomScreen> {
                             : (_testAnswers[i] != _aiGuess[i] ? _meta.accent : AppColors.outline),
                       ),
                     ),
-                    child: Text('${i + 1}', style: AppTypography.captionXs.copyWith(fontSize: 10)),
+                    child: Text('${i + 1}', style: AppTypography.captionXs.copyWith(fontSize: 11)),
                   ),
                 ),
             ],

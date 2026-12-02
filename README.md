@@ -3,7 +3,7 @@
 ![Flutter](https://img.shields.io/badge/Flutter-3.50-02569B?logo=flutter&logoColor=white)
 ![Dart](https://img.shields.io/badge/Dart-3.14-0175C2?logo=dart&logoColor=white)
 ![Firebase](https://img.shields.io/badge/Firebase-Firestore%20%2B%20Auth-FFCA28?logo=firebase&logoColor=black)
-![Version](https://img.shields.io/badge/version-0.9.3-F5A524)
+![Version](https://img.shields.io/badge/version-0.9.4-F5A524)
 ![Platform](https://img.shields.io/badge/platform-Android%20%7C%20Web%2FPWA%20%7C%20Windows-131C2E)
 
 **Escape room di dalam genggaman.** Siswa SMA/SMK yang berkunjung ke School of Computer Science (SoCS) BINUS @Bekasi "terkunci" di kampus dan harus memecahkan **10 ruangan mini-game** — Algoritma, UI/UX, Data Science, Game Dev, Mobile Dev, Jaringan, Software Engineering, Database, lalu dua bonus AI & Cyber Security. Setiap ruangan memperkenalkan satu disiplin IT lewat bermain, bukan presentasi satu arah; selesai satu ruangan, muncul *Insight Card* yang menjelaskan apa yang baru saja mereka lakukan.
@@ -30,12 +30,14 @@
 | **Android** | Link web di atas, **atau** install APK dari [Releases](../../releases/latest): `CampusEscape-<versi>-android-arm64.apk` (HP 2017+, ±30 MB) atau `…-android.apk` (universal, ±70 MB). Izinkan install dari sumber tidak dikenal |
 | **Windows** | `CampusEscape-<versi>-windows-x64.zip` dari [Releases](../../releases/latest) → ekstrak → `CampusEscape.exe` (SmartScreen: *More info → Run anyway*). Video profil tidak diputar di Windows |
 
-APK & .exe dibuat otomatis oleh GitHub Actions (`.github/workflows/release.yml`) setiap kali tag `v*` di-push.
+APK & .exe dibuat otomatis oleh GitHub Actions (`.github/workflows/release.yml`) setiap kali tag `v*` di-push. APK ditandatangani kunci rilis tetap, jadi versi baru bisa langsung di-install menimpa versi lama.
 
 > Dokumentasi lengkap: [Setup Firebase](docs/FIREBASE_SETUP.md) · [Design system](DESIGN.md) · [Master sheet](docs/Campus_Escape_Master_Sheet.xlsx) · daftar isi di bawah.
 
-**Versi:** 0.9.3 · **Status:** MVP playable — mode lokal (single-device) **atau** mode online (Firebase, multi-HP + panel admin online) · **Platform:** Android (APK), Web/PWA (iPhone & Android), Windows (.exe)
+**Versi:** 0.9.4 · **Status:** MVP playable — mode lokal (single-device) **atau** mode online (Firebase, multi-HP + panel admin online) · **Platform:** Android (APK), Web/PWA (iPhone & Android), Windows (.exe)
 
+> **Apa yang baru di 0.9.4 (2 Desember 2026):** **APK ditandatangani kunci rilis tetap** (secret `ANDROID_KEYSTORE_B64` + `ANDROID_KEYSTORE_PASSWORD`), jadi versi berikutnya bisa di-install menimpa versi lama tanpa uninstall — pindah dari 0.9.3 ke 0.9.4 masih perlu uninstall sekali karena kuncinya berganti. **Font dibundel** di `assets/google_fonts/` (tidak perlu internet saat pertama dibuka). **Adaptive icon** Android. **Ruang 10**: pesan jebakan diambil acak dari 10 pesan (2 jebakan + 2 aman), tidak bisa dihafal. **Ruang 9**: bulatan nomor contoh lebih mudah disentuh. Di balik layar: workflow **`ci.yml`** (`flutter analyze` + `flutter test` tiap push ke `main`), aturan AI dan penilaian pesan dipindah ke `puzzle_engine.dart` (`AiLabEngine`, `InboxEngine`) dengan test `room_logic_test.dart`, `collection_screen.dart` dan `online_admin_screen.dart` dipecah jadi beberapa file `part`, dan checklist gladi acara di `docs/UJI_END_TO_END.md`.
+>
 > **Apa yang baru di 0.9.3 (26 November 2026):** **Ruang 9 (AI)** kini 15 contoh latih + 15 contoh uji dengan **6 hewan** (tambah Bebek); di tahap Uji **AI menebak lebih dulu** berdasarkan hasil latihanmu, lalu kamu memeriksa dan membetulkan tebakannya (lulus ≥ 12/15). **Ruang 10 (Cyber)** dapat tahap ke-3 **"Tangkap pesan jebakan"**: menilai 4 pesan masuk, mana yang aman dan mana phishing. **Ikon app baru** dari emblem logo School of Computer Science (Android, web/PWA, iOS, macOS, Windows). `tool/contoh_sertifikat.dart` membuat contoh sertifikat PDF untuk dokumentasi (`flutter test tool/contoh_sertifikat.dart` → `assets/contoh/sertifikat_contoh.pdf`, tidak ikut ke APK maupun repo). Rilis: APK arm64 ikut terlampir lagi.
 >
 > **Apa yang baru di 0.9.2 (25 November 2026):** kode acara **`FREE`** untuk main bebas tanpa acara (ada petunjuknya di bawah kolom kode; skor hanya tersimpan di perangkat). Ruangan: **Game Dev jadi 5 level** yang makin cepat, **Mobile Dev jadi 2 layar** (pendaftaran lalu halaman masuk) dengan komponen yang diacak, **Database jadi 12 siswa** (6 kiri, 6 kanan) dengan 5 kelas di tengah, dan **peta Jaringan** berwarna hijau kalau langkahnya benar, merah kalau salah. Teks pembuka Landing diperbarui. Rilis: build Windows diperbaiki dan APK tetap terbit walau build Windows gagal.
@@ -159,17 +161,21 @@ flutter build windows --release
 **Rilis otomatis (APK + .exe) ke GitHub Releases:**
 
 ```bash
-git tag v0.9.3
-git push origin v0.9.3        # Actions build keduanya, lalu lampirkan ke Releases
+git tag v0.9.4
+git push origin v0.9.4        # Actions build keduanya, lalu lampirkan ke Releases
 ```
 
 Tanpa secrets, build CI memakai `lib/firebase_options.example.dart` (**mode lokal: kolom Kode acara tidak muncul**). Supaya APK dari GitHub online, tambahkan secret `FIREBASE_OPTIONS_DART_B64` di Settings → Secrets and variables → Actions. Isinya base64 dari `lib/firebase_options.dart`; di PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("lib\firebase_options.dart")) | Set-Clipboard` lalu tempel. Versi web baru ikut online kalau `flutterfire configure` dijalankan ulang dengan platform `web`.
+
+**Tanda tangan APK (kunci rilis):** tanpa secret, tiap build CI memakai debug key yang berbeda sehingga APK baru tidak bisa menimpa yang lama. Buat keystore sekali (`keytool -genkeypair -v -keystore campus-escape-upload.jks -storetype PKCS12 -keyalg RSA -keysize 2048 -validity 10000 -alias upload`), lalu isi dua secret: `ANDROID_KEYSTORE_B64` (base64 file `.jks`) dan `ANDROID_KEYSTORE_PASSWORD`. **Simpan file `.jks` dan password-nya di tempat aman** (jangan di repo): kalau hilang, APK berikutnya tidak bisa lagi menimpa yang sudah terpasang. Build rilis lokal memakai kunci yang sama kalau ada `android/key.properties` (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`); file itu dan `*.jks` sudah di-`.gitignore`.
+
+**Cek otomatis (CI):** workflow `ci.yml` menjalankan `flutter analyze` + `flutter test` tiap push / pull request ke `main`.
 
 **Versi web (GitHub Pages):** workflow `web.yml` build `flutter build web --release --base-href /campus-escape-mobile/` tiap push ke `main`. Sekali saja di repo: Settings → Pages → Source = **GitHub Actions**. Supaya versi web ikut online, jalankan `flutterfire configure --platforms=android,ios,web`, perbarui secret `FIREBASE_OPTIONS_DART_B64`, dan tambahkan `epinnn14.github.io` di Firebase Console → Authentication → Settings → Authorized domains.
 
 **Mode online (opsional):** ikuti `docs/FIREBASE_SETUP.md` — buat project Firebase, `flutterfire configure` (menimpa `lib/firebase_options.dart`), buat akun admin (`<username>@admin.campusescape.app` + dokumen `admins/{uid}`), lalu `firebase deploy --only firestore:rules`. Build yang belum dikonfigurasi otomatis jalan di mode lokal.
 
-**Catatan offline (booth tanpa internet):** `google_fonts` butuh internet sekali untuk mengunduh font. Untuk build booth, unduh font Space Grotesk, Manrope, dan JetBrains Mono, taruh di `assets/fonts/`, daftarkan di `pubspec.yaml`, lalu ganti `GoogleFonts.spaceGrotesk(...)` → `TextStyle(fontFamily: 'SpaceGrotesk', ...)` di `lib/core/theme/app_typography.dart`.
+**Font offline:** Space Grotesk, Manrope, dan JetBrains Mono dibundel di `assets/google_fonts/` (file statis hasil instancing dari variable font resmi di `github.com/google/fonts`, lisensi SIL OFL ikut disertakan). `google_fonts` memakai file itu lebih dulu, jadi app tidak butuh internet untuk font. Kalau menambah weight atau keluarga font baru di `app_typography.dart`, tambahkan file `<Keluarga>-<Weight>.ttf`-nya ke folder itu; kalau tidak, varian tersebut diunduh saat pertama dipakai.
 
 **Logo & foto (sudah asli):** `assets/images/logos/binus.png` (dari PDF logo resmi, crop mark dibuang) dan `himti.png` dipakai di peta dan sertifikat. Foto fasilitas `assets/images/gallery/campus_01..05.jpg` dari tim SoCS (diperkecil ke lebar maks 1200 px). Untuk menambah foto: taruh file di folder itu dan tambah entri di `CampusPhotos.all` (`socs_fact.dart`).
 
@@ -218,7 +224,7 @@ campus_escape/
 │   │       └── event_repository.dart  # CRUD events/players/private di Firestore (sisi peserta & admin)
 │   ├── domain/
 │   │   ├── engines/
-│   │   │   └── puzzle_engine.dart     # ScoreCalculator, CipherEngine (pure Dart)
+│   │   │   └── puzzle_engine.dart     # ScoreCalculator, CipherEngine, AiLabEngine, InboxEngine (pure Dart)
 │   │   └── services/
 │   │       ├── certificate_service.dart # CertificateData + CertificateService.build() → PDF bytes
 │   │       └── admin_export_service.dart # CSV pemain: header/rows/csv(), unduh via share sheet (share_plus)
@@ -249,6 +255,7 @@ campus_escape/
 │           ├── home/        home_screen.dart          # dashboard + carousel foto kampus + promo SoCS
 │           ├── map/         campus_map_screen.dart    # level map berkelok + dekorasi foto/logo (CustomPainter)
 │           ├── collection/  collection_screen.dart    # Kampus: video + profil CSSE, journey, fasilitas, dosen, HIMTI, fakta rolling
+│           │                collection_video/_program/_people/_facts.dart  # `part` dari collection_screen.dart (video, sorotan + journey, dosen + sumber, fakta + foto)
 │           ├── leaderboard/ leaderboard_screen.dart
 │           ├── profile/     profile_screen.dart       # akun, ganti robot avatar, stats, pencapaian, reset
 │           ├── insight/     insight_card_screen.dart  # kartu wawasan setelah ruangan selesai
@@ -256,6 +263,7 @@ campus_escape/
 │           ├── admin/       admin_screen.dart         # openAdminPanel() + AdminPanelRoute + AdminScreen (panel LOKAL, password)
 │           │                admin_login_screen.dart   # login admin online: username + password
 │           │                online_admin_screen.dart  # panel ONLINE: daftar acara → detail (peserta live, pemenang, CSV, ruangan per acara)
+│           │                event_detail_screen.dart, online_admin_dialogs.dart  # `part` dari online_admin_screen.dart
 │           │                admin_widgets.dart        # AdminPlayerTile, AdminPlayerDetailSheet, AdminRoomSettingTile, AdminActionRow
 │           └── rooms/                                 # 10 file, satu mini-game per ruangan
 │               ├── algorithm_room_screen.dart
@@ -272,13 +280,16 @@ campus_escape/
 ├── assets/images/logos/           # binus.png, himti.png, socs.png, binus_socs.png (logo resmi; binus_socs = sumber ikon app)
 ├── assets/images/lecturers/       # dosen_01..05.jpg (foto resmi dari binus.ac.id/bekasi/csse)
 ├── assets/video/                  # socs_profile.mp4 (+ poster) — video profil SoCS
+├── assets/google_fonts/           # font dibundel (SpaceGrotesk-Bold, Manrope-Regular/Medium/SemiBold/Bold, JetBrainsMono-Medium) + lisensi OFL
 ├── firestore.rules                # Security Rules Firestore (anti-cheat, privasi no HP, admin)
 ├── firebase.json                  # menunjuk ke firestore.rules untuk `firebase deploy`
 ├── docs/Campus_Escape_Master_Sheet.xlsx
 ├── docs/FIREBASE_SETUP.md         # panduan mode online langkah demi langkah
+├── docs/UJI_END_TO_END.md         # checklist gladi: admin + beberapa HP, dari buat acara sampai unduh CSV
 ├── tool/contoh_sertifikat.dart    # `flutter test tool/contoh_sertifikat.dart` → assets/contoh/sertifikat_contoh.pdf (contoh, tidak ikut APK)
 └── test/
     ├── puzzle_engine_test.dart
+    ├── room_logic_test.dart       # AiLabEngine (aturan tebakan AI) + InboxEngine (pesan jebakan)
     ├── registration_format_test.dart
     └── event_code_test.dart
 ```
@@ -419,7 +430,7 @@ Tiap ruangan adalah mini-game yang berbeda; tidak ada lagi tipe "susun urutan" g
 | 7 | **Software Engineering** | Core | `#818CF8` | **Cari Bug** | 6 baris pseudo-code kelulusan; tap baris yang salah lalu pilih perbaikannya | Baris 3 `jika nilai < batas_lulus` → ganti `>=` | Software engineer membaca kode & memperbaiki bug | 200 |
 | 8 | **Database Systems** | Core | `#FACC15` | **Cocokkan Data** | Sambungkan kabel dari 12 siswa (6 di kiri, 6 di kanan) ke 5 kelas di tengah lewat nomor `kelas_id` ↔ `id`; kabel melengkung digambar antar kartu; posisi kartu **diacak** tiap buka/reset | X IPA 1 (10): Aisyah, Dion, Kirana · X IPA 2 (11): Bima, Indah · X IPS 1 (12): Citra, Gita, Lutfi · XI IPA 1 (13): Eka, Joko · XI IPS 2 (14): Fajar, Hadi | Database menyimpan data di tabel yang saling terhubung | 200 |
 | 9 | **AI & Machine Learning** | Bonus | `#A78BFA` | **Latih AI-mu** | 2 tahap: **Latih** 15 contoh acak (jawaban langsung dikoreksi) → **Uji** 15 contoh baru yang **sudah ditebak AI lebih dulu** dari hasil latihan; pemain memeriksa dan membetulkan tebakan itu. 6 hewan (Kucing, Anjing, Burung, Ikan, Kelinci, Bebek), 36 ciri di pool. Jatah latih per hewan sengaja tidak rata (4·4·3·2·1·1, hewannya diacak), jadi AI terlihat lemah di hewan yang jarang dilatih | Lulus jika ≥ 12/15 benar setelah dibetulkan; kunci per ciri dan aturan tebakan AI ada di master sheet | AI dilatih dengan data berlabel lalu dievaluasi manusia; data latih yang berat sebelah membuat tebakannya salah | 150 |
-| 10 | **Cyber Security** (Final Vault) | Bonus | `#F97316` | **Pecahkan Sandi** | 3 tahap: (1) jarak geser **diacak 1–10** tiap buka/reset, geser (maks 10 putaran) sampai terbaca; (2) pilih password paling kuat; (3) **Tangkap pesan jebakan** — nilai 4 pesan masuk (urutan diacak) sebagai Aman atau Jebakan | Kata rahasia selalu `BINUS` (mis. shift 3 → `ELQXV`, shift 7 → `IPUBZ`); password `Kampus@Bekasi#2026`; jebakan = "Undian Kampus" (link `binus-hadiah.xyz`) dan "Admin (nomor tak dikenal)" (minta OTP), aman = "Dosen Algoritma" dan "Perpustakaan" | Sandi, password kuat, dan waspada phishing melindungi data | 200 |
+| 10 | **Cyber Security** (Final Vault) | Bonus | `#F97316` | **Pecahkan Sandi** | 3 tahap: (1) jarak geser **diacak 1–10** tiap buka/reset, geser (maks 10 putaran) sampai terbaca; (2) pilih password paling kuat; (3) **Tangkap pesan jebakan** — nilai 4 pesan masuk sebagai Aman atau Jebakan; tiap buka/reset diambil acak **2 jebakan + 2 aman dari 10 pesan** | Kata rahasia selalu `BINUS` (mis. shift 3 → `ELQXV`, shift 7 → `IPUBZ`); password `Kampus@Bekasi#2026`; jebakan = Undian Kampus, Admin (nomor tak dikenal), Beasiswa (b1nus-info.xyz), Teman (akun baru), Kurir Paket; aman = Dosen Algoritma, Perpustakaan, Ketua Kelas, Admin Lab Komputer, Kantin Kampus | Sandi, password kuat, dan waspada phishing melindungi data | 200 |
 
 Pesan salah bersifat mengarahkan, bukan memberi jawaban (mis. "Robotmu menabrak tembok di langkah ke-3").
 
@@ -491,7 +502,9 @@ Checklist manual sebelum demo:
 - [ ] Ruang 1: tekan "Jalankan Robot" → robot bergerak dulu, hasil muncul setelah animasi
 - [ ] Ruang 8: posisi kartu beda tiap reset; kabel muncul saat pasangan dibuat
 - [ ] Ruang 9: setelah 15 latihan tombol jadi "Uji AI"; 15 contoh uji sudah terisi tebakan AI; hewan yang jarang dilatih sering salah ditebak; < 12 benar → betulkan lalu uji ulang
-- [ ] Ruang 10: angka geser mentok di 10; sandi berbeda tiap reset; tahap 3 terbuka setelah password dipilih; salah menilai pesan → banner merah, bisa diperbaiki
+- [ ] Ruang 10: angka geser mentok di 10; sandi berbeda tiap reset; tahap 3 terbuka setelah password dipilih; pesan berganti tiap reset (selalu 2 jebakan + 2 aman); salah menilai pesan → banner merah, bisa diperbaiki
+- [ ] Font: matikan internet, hapus data app, buka app → judul dan teks langsung memakai font yang benar
+- [ ] Gladi lengkap admin + beberapa HP: ikuti `docs/UJI_END_TO_END.md`
 - [ ] Home: carousel foto berputar sendiri, bisa digeser terus (loop), dot indikator ikut
 - [ ] Tutup paksa app → progres tetap
 - [ ] Selesaikan 8 core → bonus terbuka; selesaikan semua → Home menampilkan kartu "Semua ruangan terbuka" → Summary
