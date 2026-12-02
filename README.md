@@ -3,7 +3,7 @@
 ![Flutter](https://img.shields.io/badge/Flutter-3.50-02569B?logo=flutter&logoColor=white)
 ![Dart](https://img.shields.io/badge/Dart-3.14-0175C2?logo=dart&logoColor=white)
 ![Firebase](https://img.shields.io/badge/Firebase-Firestore%20%2B%20Auth-FFCA28?logo=firebase&logoColor=black)
-![Version](https://img.shields.io/badge/version-0.9.4-F5A524)
+![Version](https://img.shields.io/badge/version-0.9.5-F5A524)
 ![Platform](https://img.shields.io/badge/platform-Android%20%7C%20Web%2FPWA%20%7C%20Windows-131C2E)
 
 **Escape room di dalam genggaman.** Siswa SMA/SMK yang berkunjung ke School of Computer Science (SoCS) BINUS @Bekasi "terkunci" di kampus dan harus memecahkan **10 ruangan mini-game** — Algoritma, UI/UX, Data Science, Game Dev, Mobile Dev, Jaringan, Software Engineering, Database, lalu dua bonus AI & Cyber Security. Setiap ruangan memperkenalkan satu disiplin IT lewat bermain, bukan presentasi satu arah; selesai satu ruangan, muncul *Insight Card* yang menjelaskan apa yang baru saja mereka lakukan.
@@ -34,8 +34,10 @@ APK & .exe dibuat otomatis oleh GitHub Actions (`.github/workflows/release.yml`)
 
 > Dokumentasi lengkap: [Setup Firebase](docs/FIREBASE_SETUP.md) · [Design system](DESIGN.md) · [Master sheet](docs/Campus_Escape_Master_Sheet.xlsx) · daftar isi di bawah.
 
-**Versi:** 0.9.4 · **Status:** MVP playable — mode lokal (single-device) **atau** mode online (Firebase, multi-HP + panel admin online) · **Platform:** Android (APK), Web/PWA (iPhone & Android), Windows (.exe)
+**Versi:** 0.9.5 · **Status:** MVP playable — mode lokal (single-device) **atau** mode online (Firebase, multi-HP + panel admin online) · **Platform:** Android (APK), Web/PWA (iPhone & Android), Windows (.exe)
 
+> **Apa yang baru di 0.9.5 (2 Desember 2026):** **ikon app diganti** jadi emblem logo BINUS (tanpa tulisan), diambil dari `assets/images/logos/binus.png` yang resolusinya tinggi sehingga lebih tajam dari ikon sebelumnya. Berlaku di Android (termasuk adaptive icon), web/PWA, iOS, macOS, dan Windows. Rilis pertama yang bisa di-install langsung menimpa versi sebelumnya (0.9.4) tanpa uninstall.
+>
 > **Apa yang baru di 0.9.4 (2 Desember 2026):** **APK ditandatangani kunci rilis tetap** (secret `ANDROID_KEYSTORE_B64` + `ANDROID_KEYSTORE_PASSWORD`), jadi versi berikutnya bisa di-install menimpa versi lama tanpa uninstall — pindah dari 0.9.3 ke 0.9.4 masih perlu uninstall sekali karena kuncinya berganti. **Font dibundel** di `assets/google_fonts/` (tidak perlu internet saat pertama dibuka). **Adaptive icon** Android. **Ruang 10**: pesan jebakan diambil acak dari 10 pesan (2 jebakan + 2 aman), tidak bisa dihafal. **Ruang 9**: bulatan nomor contoh lebih mudah disentuh. Di balik layar: workflow **`ci.yml`** (`flutter analyze` + `flutter test` tiap push ke `main`), aturan AI dan penilaian pesan dipindah ke `puzzle_engine.dart` (`AiLabEngine`, `InboxEngine`) dengan test `room_logic_test.dart`, `collection_screen.dart` dan `online_admin_screen.dart` dipecah jadi beberapa file `part`, dan checklist gladi acara di `docs/UJI_END_TO_END.md`.
 >
 > **Apa yang baru di 0.9.3 (26 November 2026):** **Ruang 9 (AI)** kini 15 contoh latih + 15 contoh uji dengan **6 hewan** (tambah Bebek); di tahap Uji **AI menebak lebih dulu** berdasarkan hasil latihanmu, lalu kamu memeriksa dan membetulkan tebakannya (lulus ≥ 12/15). **Ruang 10 (Cyber)** dapat tahap ke-3 **"Tangkap pesan jebakan"**: menilai 4 pesan masuk, mana yang aman dan mana phishing. **Ikon app baru** dari emblem logo School of Computer Science (Android, web/PWA, iOS, macOS, Windows). `tool/contoh_sertifikat.dart` membuat contoh sertifikat PDF untuk dokumentasi (`flutter test tool/contoh_sertifikat.dart` → `assets/contoh/sertifikat_contoh.pdf`, tidak ikut ke APK maupun repo). Rilis: APK arm64 ikut terlampir lagi.
@@ -161,8 +163,8 @@ flutter build windows --release
 **Rilis otomatis (APK + .exe) ke GitHub Releases:**
 
 ```bash
-git tag v0.9.4
-git push origin v0.9.4        # Actions build keduanya, lalu lampirkan ke Releases
+git tag v0.9.5
+git push origin v0.9.5        # Actions build keduanya, lalu lampirkan ke Releases
 ```
 
 Tanpa secrets, build CI memakai `lib/firebase_options.example.dart` (**mode lokal: kolom Kode acara tidak muncul**). Supaya APK dari GitHub online, tambahkan secret `FIREBASE_OPTIONS_DART_B64` di Settings → Secrets and variables → Actions. Isinya base64 dari `lib/firebase_options.dart`; di PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("lib\firebase_options.dart")) | Set-Clipboard` lalu tempel. Versi web baru ikut online kalau `flutterfire configure` dijalankan ulang dengan platform `web`.
@@ -277,7 +279,7 @@ campus_escape/
 │               ├── ai_lab_room_screen.dart
 │               └── cyber_security_room_screen.dart
 ├── assets/images/gallery/         # campus_hero(.jpg/_wide.jpg) gedung BINUS @Bekasi + campus_01..05.jpg fasilitas
-├── assets/images/logos/           # binus.png, himti.png, socs.png, binus_socs.png (logo resmi; binus_socs = sumber ikon app)
+├── assets/images/logos/           # binus.png (logo resmi; emblemnya = sumber ikon app), himti.png, binus_socs.png (logo lengkap SoCS), socs.png (placeholder lama)
 ├── assets/images/lecturers/       # dosen_01..05.jpg (foto resmi dari binus.ac.id/bekasi/csse)
 ├── assets/video/                  # socs_profile.mp4 (+ poster) — video profil SoCS
 ├── assets/google_fonts/           # font dibundel (SpaceGrotesk-Bold, Manrope-Regular/Medium/SemiBold/Bold, JetBrainsMono-Medium) + lisensi OFL
