@@ -22,7 +22,7 @@
 
 <img src="docs/qr_web.png" alt="QR ke versi web Campus Escape" width="170" align="right">
 
-**Coba sekarang tanpa install (iPhone & Android):** buka **https://epinnn14.github.io/campus-escape-mobile/** di Safari/Chrome HP, atau scan QR di samping. Kalau diminta kode acara dan kamu tidak sedang ikut kunjungan, isi **`FREE`** (main bebas). Di iPhone: tombol *Share* → **Add to Home Screen** supaya jadi ikon app layar penuh (PWA). Versi web di-deploy otomatis dari branch `main` (`.github/workflows/web.yml`).
+**Coba sekarang tanpa install (iPhone & Android):** buka **https://epinnn14.github.io/campus-escape-mobile/** di Safari/Chrome HP, atau scan QR di samping. Versi web saat ini berjalan di **mode lokal** (main bebas, tanpa kode acara dan leaderboard acara) sampai konfigurasi Firebase untuk web ditambahkan; di APK, kalau tidak sedang ikut kunjungan isi kode **`FREE`**. Di iPhone: tombol *Share* → **Add to Home Screen** supaya jadi ikon app layar penuh (PWA). Versi web di-deploy otomatis dari branch `main` (`.github/workflows/web.yml`).
 
 | Platform | Cara |
 |---|---|
@@ -44,7 +44,7 @@ APK & .exe dibuat otomatis oleh GitHub Actions (`.github/workflows/release.yml`)
 >
 > **Apa yang baru di 0.9.2 (25 November 2026):** kode acara **`FREE`** untuk main bebas tanpa acara (ada petunjuknya di bawah kolom kode; skor hanya tersimpan di perangkat). Ruangan: **Game Dev jadi 5 level** yang makin cepat, **Mobile Dev jadi 2 layar** (pendaftaran lalu halaman masuk) dengan komponen yang diacak, **Database jadi 12 siswa** (6 kiri, 6 kanan) dengan 5 kelas di tengah, dan **peta Jaringan** berwarna hijau kalau langkahnya benar, merah kalau salah. Teks pembuka Landing diperbarui. Rilis: build Windows diperbaiki dan APK tetap terbit walau build Windows gagal.
 >
-> **Catatan build publik:** APK/web dari GitHub hanya menampilkan kolom **Kode acara** (mode online) kalau secret `FIREBASE_OPTIONS_DART_B64` sudah diisi di repo; tanpa itu build berjalan di mode lokal.
+> **Catatan build publik:** APK dari Releases sudah berjalan di **mode online** (secret `FIREBASE_OPTIONS_DART_B64` terisi) dan ditandatangani kunci rilis tetap. Versi web masih **mode lokal** karena konfigurasi Firebase-nya belum mencakup platform web (lihat §13). Tanpa secret, semua build CI berjalan di mode lokal.
 >
 > **Apa yang baru di 0.9.1 (Oktober–November 2026):** bisa dicoba **tanpa install** lewat versi web/PWA di GitHub Pages (QR di atas) dan sebagai **app Windows** (`CampusEscape.exe`); APK arm64 yang lebih kecil; rilis otomatis lewat GitHub Actions. Tampilan: **tekstur latar sirkuit** yang ikut warna robot, **pop-up profil dosen**, video profil dengan gesture (tap = pause, tap 2× kanan/kiri = ±5 detik, mute), dan semua link sumber **langsung terbuka di browser**. Di balik layar: migrasi ke **Flutter 3.50 + `material_ui`** (pengganti `package:flutter/material.dart` yang deprecated), `go_router` 18, toolchain Android baru (Gradle 9.5.0, AGP 9.3.1, Kotlin 2.4.20), kode mati dibersihkan (fitur regu, puzzle urutan lama), gambar thumbnail di-decode lebih hemat.
 >
@@ -92,8 +92,8 @@ APK & .exe dibuat otomatis oleh GitHub Actions (`.github/workflows/release.yml`)
 | Jumlah ruangan | **8 core room** (dibuka berurutan) + **2 bonus room** (terbuka setelah 8 core selesai) |
 | Durasi sesi | **Tanpa timer.** Tidak ada countdown; waktu bermain per ruangan hanya dicatat untuk statistik |
 | Onboarding | Tanpa password: **nama lengkap**, **nomor HP** (format Indonesia), dan **asal sekolah** — ketiganya wajib — lalu pilih **robot avatar** dari 12 warna dasar; background app ikut warna robot |
-| Penyimpanan | Offline-first, semua progres di perangkat (Hive) |
-| Reward | Insight Card per ruangan, skor XP, leaderboard (arsip pemain di perangkat), **sertifikat PDF otomatis** (unduh/bagikan langsung dari app, tanpa panitia) |
+| Penyimpanan | Offline-first: progres selalu disimpan di perangkat (Hive). Di mode online, skor per ruangan juga dikirim ke Firestore (antre otomatis kalau sinyal hilang) |
+| Reward | Insight Card per ruangan, skor XP, leaderboard (acara real-time di mode online; arsip pemain di perangkat di mode lokal), **sertifikat PDF otomatis** (unduh/bagikan langsung dari app, tanpa panitia) |
 | Panel admin | Ikon kunci di Home (dan di Landing pada mode online). Lokal: password saja; online: username + password setiap kali dibuka. Lihat & ekspor data semua pemain (CSV: lihat tabel di app / unduh file), atur ruangan aktif & XP, ganti password, reset. Data admin di Hive box terpisah `campus_escape_admin_v1` |
 | Kampus (ex-Galeri) | **Terbuka sejak awal.** Halaman profil: video SoCS, tentang CSSE, kenapa CSSE, perjalanan akademik, foto fasilitas (carousel looping), dosen, HIMTI, 15 fakta singkat bergulir, sumber resmi |
 | Peta | **Level map santai**: jalur berkelok (sungai + garis), node bulat bernomor, bintang di atas node selesai, garis putus-putus untuk yang terkunci, pill "KAMU DI SINI", foto BINUS @Bekasi dan logo BINUS/SoCS/HIMTI di sisi jalur |
@@ -112,14 +112,14 @@ Pola desain puzzle: setiap ruangan adalah **mini-game yang berbeda** dan menjadi
 | UI | **material_ui** | ^1.11.1 | Komponen Material sebagai package terpisah (pengganti `package:flutter/material.dart` yang deprecated sejak Flutter 3.50) |
 | Navigasi | **go_router** | ^18.1.4 | `ShellRoute` untuk 5 tab + route param `/room/:id`, deep-link friendly |
 | Local storage | **hive** + **hive_flutter** | ^2.2.3 / ^1.1.0 | Offline-first, cepat, disimpan sebagai `Map` biasa — tanpa TypeAdapter / build_runner |
-| Font | **google_fonts** | ^6.2.1 | Space Grotesk (judul/angka) + Manrope (body) + JetBrains Mono (kode). Di-cache setelah fetch pertama |
+| Font | **google_fonts** | ^6.2.1 | Space Grotesk (judul/angka) + Manrope (body) + JetBrains Mono (kode). File font dibundel di `assets/google_fonts/`, jadi tidak butuh internet |
 | Ikon | Material Icons (bawaan Flutter) | — | DESIGN.md menyebut Lucide; dipakai Material outlined yang paling dekat supaya tanpa dependency tambahan |
 | PDF | **pdf** + **printing** | ^3.11.1 / ^5.13.4 | Sertifikat A4 landscape dibuat di perangkat; `printing` menyediakan share sheet / preview tanpa plugin tambahan |
 | Video | **video_player** | ^2.9.2 | Memutar video profil SoCS dari asset (ExoPlayer di Android, AVFoundation di iOS), tanpa internet. Kontrol: tap = pause, double-tap kanan/kiri = ±5 detik, tombol mute |
 | Link luar | **url_launcher** | ^6.3.1 | Link sumber & profil dosen dibuka langsung di browser (fallback: salin ke clipboard) |
 | Backend (opsional) | **firebase_core** + **firebase_auth** + **cloud_firestore** | ^4.15 / ^6.7 / ^6.10 | Mode online: login anonim peserta, login username+password admin (email sintetis), Firestore real-time + cache offline. Tidak aktif sebelum `flutterfire configure` |
 | Lint | flutter_lints | ^4.0.0 | Standar |
-| Test | flutter_test | — | Unit test untuk engine puzzle |
+| Test | flutter_test | — | Unit test untuk engine puzzle, format registrasi, dan kode acara; dijalankan otomatis di tiap push (`ci.yml`) |
 
 Backend bersifat opsional: tanpa konfigurasi Firebase, app berjalan lokal penuh (Hive). Dengan Firebase (`docs/FIREBASE_SETUP.md`), leaderboard & panel admin jadi online lintas HP.
 
@@ -480,7 +480,7 @@ Home, Kampus, Summary, sertifikat, dan aturan unlock otomatis mengikuti `RoomCat
 
 - Semua layout dihitung dari lebar layar (`MediaQuery.sizeOf` / `LayoutBuilder`), bukan angka tetap: peta, carousel, bingkai HP di ruang Mobile Dev, topologi jaringan, tombol hewan di ruang AI, kolom kabel di ruang Database. Skala font sistem dibatasi 0,85–1,15 di `app.dart` supaya mini-game tetap muat di HP kecil maupun saat pengguna memperbesar font.
 - Di web (`flutter run -d chrome`) lebar dikunci 430 px dan `MediaQuery.size` ikut dikunci, jadi tampilannya sama seperti di HP.
-- **Android:** `minSdk` mengikuti default Flutter (21+). Tidak ada permission tambahan — sertifikat dibagikan lewat share sheet (`printing`), tidak menulis ke storage langsung.
+- **Android:** `minSdk` 23 (Android 6.0, kebutuhan Firebase Auth); `targetSdk` mengikuti default Flutter. Tidak ada permission tambahan — sertifikat dibagikan lewat share sheet (`printing`), tidak menulis ke storage langsung. Ikon: adaptive icon (`mipmap-anydpi-v26`) dengan emblem BINUS di zona aman, plus ikon lama untuk Android 7 ke bawah. APK rilis ditandatangani kunci tetap (lihat §3).
 - **Web / PWA:** `manifest.json` + meta iOS sudah diisi (nama, warna #0B1220) jadi bisa *Add to Home Screen* di iPhone/Android. Unduh CSV di web memakai `XFile.fromData` + Web Share API (Safari iOS & Chrome Android); `path_provider` tidak dipakai di web.
 - **Windows (.exe):** app dibingkai 430 px di tengah window (`_isWideScreenPlatform` di `app.dart`), window default 470×900. `video_player` belum mendukung Windows → kartu video menampilkan pesan, sisanya (Firebase, CSV, sertifikat) berjalan normal. Nama binary `CampusEscape.exe` (`windows/CMakeLists.txt`).
 - **iOS:** folder `ios/` sudah ada; `Podfile` dibuat otomatis saat `flutter build ios` / `flutter run` pertama di macOS (butuh Xcode + CocoaPods). Paket `printing` memerlukan iOS 11+, sudah dipenuhi default Flutter. Preview & share PDF memakai share sheet bawaan iOS. Build iOS hanya bisa dilakukan di macOS; kode Dart-nya sama persis.
@@ -493,7 +493,7 @@ Home, Kampus, Summary, sertifikat, dan aturan unlock otomatis mengikuti `RoomCat
 flutter test
 ```
 
-`test/registration_format_test.dart` menguji `PhoneFormat` (08/+62/62, panjang 10–13, normalisasi, tampilan), `NameFormat.validateFullName`, dan `NameFormat.validateSchool`. `test/puzzle_engine_test.dart` menguji logic murni: `ScoreCalculator` (penalti hint/salah, clamp, bintang), `CipherEngine` (shift & wrap-around). Engine sengaja dibuat tanpa dependency Flutter supaya bisa diuji tanpa widget.
+`test/registration_format_test.dart` menguji `PhoneFormat` (08/+62/62, panjang 10–13, normalisasi, tampilan), `NameFormat.validateFullName`, dan `NameFormat.validateSchool`. `test/puzzle_engine_test.dart` menguji logic murni: `ScoreCalculator` (penalti hint/salah, clamp, bintang), `CipherEngine` (shift & wrap-around). `test/room_logic_test.dart` menguji `AiLabEngine` (apa yang dipelajari AI dari label pemain, aturan tebakannya, latihan sempurna = 13/15) dan `InboxEngine` (ambil 2 jebakan + 2 aman, hitung penilaian salah). `test/event_code_test.dart` menguji format kode acara termasuk `FREE`. Engine sengaja dibuat tanpa dependency Flutter supaya bisa diuji tanpa widget. Semua test + `flutter analyze` jalan otomatis di GitHub Actions (`ci.yml`) tiap push ke `main`.
 
 Checklist manual sebelum demo:
 - [ ] Landing: nama kosong / HP salah format / sekolah kosong → pesan error, tidak bisa lanjut; pilih robot → background Landing berubah; setelah Mulai, background Home/Peta/Kampus ikut warna robot; ganti robot di Profil → background ikut berubah
@@ -521,14 +521,20 @@ Checklist manual sebelum demo:
 
 | Item | Status | Catatan |
 |---|---|---|
-| Logo SoCS | Belum | Hanya BINUS & HIMTI yang ada; logo SoCS bisa ditambah di `BrandLogos` kalau tersedia |
+| Logo SoCS | Sebagian | File logo lengkap ada (`assets/images/logos/binus_socs.png`, resolusi rendah) tapi belum dipakai di app; ikon app memakai emblem BINUS dari `binus.png`. Butuh file HD/vektor untuk dipasang di `BrandLogos` |
 | Leaderboard lintas perangkat | **Selesai (0.9)** | Mode online via Firestore per acara; butuh `flutterfire configure` + deploy rules |
 | Password admin lokal | Plain di Hive | Hanya untuk mode lokal/booth; mode online memakai Firebase Auth (username+password) + rules |
 | App Check (Play Integrity) | Belum | Hardening opsional: tolak request dari luar APK resmi. Lihat `docs/FIREBASE_SETUP.md` §8 |
 | Skala ribuan peserta | Siap (0.9) | Leaderboard top-50 + peringkat via count aggregate; admin top-100 + aggregate; ekspor per 500. Untuk >ribuan peserta per hari perlu paket Blaze — `docs/FIREBASE_SETUP.md` §7 |
 | Admin Dashboard lanjutan | Sebagian | Panel admin online sudah ada (acara, peserta live, pemenang, ekspor, ruangan per acara). Belum: heatmap ruangan tersulit, dashboard web |
 | Sertifikat: logo resmi | Selesai | Logo BINUS resmi dicetak di kanan atas; kalau file tidak ada, otomatis diganti badge teks |
-| Font offline | Belum | Lihat §3 |
+| Font offline | **Selesai (0.9.4)** | Dibundel di `assets/google_fonts/` |
+| Kunci rilis APK | **Selesai (0.9.4)** | APK baru bisa menimpa versi lama; keystore & password disimpan pengelola, tidak di repo |
+| Cek otomatis (CI) | **Selesai (0.9.4)** | `ci.yml`: analyze + test tiap push / PR ke `main` |
+| Versi web online | Belum | Jalankan `flutterfire configure --platforms=android,ios,web`, perbarui secret `FIREBASE_OPTIONS_DART_B64`, push ke `main`. Sampai itu dilakukan, web = mode lokal |
+| Gladi end-to-end | Belum dijalankan | Checklist di `docs/UJI_END_TO_END.md` (admin + beberapa HP) |
+| Unit test logika ruangan | Sebagian | Ruang 9 & 10 sudah di `puzzle_engine.dart` + test; 8 ruangan lain masih di widget |
+| Google Play Store | Belum | Butuh akun developer (idealnya akun resmi BINUS karena memakai logo BINUS), build `.aab`, kebijakan privasi, dan formulir Data safety |
 | Animasi transisi "pintu terbuka" | Belum | Sesuai design system: tanpa glow/blur, boleh motion sederhana |
 | Light mode | Tidak direncanakan | Design system dark-only |
 
@@ -545,6 +551,7 @@ Fase: **1** 10 mini-game + progres lokal + sertifikat PDF ✔ → **2** leaderbo
 | Project Claude "Internship" → `claude/catatan-keputusan.md` | Log keputusan produk & teknis |
 | Project Claude "Internship" → canvas "Campus Escape UI v0.9" | Desain hi-fi 27 screen (artboard HTML) — diimpor ke Figma via plugin html.to.design |
 | `docs/FIREBASE_SETUP.md` | Panduan mode online: project Firebase, `flutterfire configure`, akun admin username+password, deploy rules, alur hari-H, troubleshooting |
+| `docs/UJI_END_TO_END.md` | Checklist gladi sebelum hari acara: admin + beberapa HP, dari buat acara sampai unduh CSV dan pembaruan app |
 | `firestore.rules` | Security Rules (sumber kebenaran untuk keamanan mode online) |
 | `docs/Campus_Escape_Master_Sheet.xlsx` | Master sheet panitia: info 10 ruangan + mini-game, kunci jawaban (termasuk kunci per ciri hewan & aturan acak), petunjuk, pesan feedback, aturan skor (dengan simulasi), 15 info Galeri, alur & unlock, **Panel Admin** (password & cara pakai) |
 
