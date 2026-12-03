@@ -41,6 +41,13 @@ flutter pub get
 mendaftarkan app Android (`com.campusescape.campus_escape`) + iOS di project. Setelah file itu
 berisi `projectId` sungguhan, app otomatis masuk **mode online** — tidak ada flag lain.
 
+> **Versi web:** platform **android wajib dicentang**. Versi web (GitHub Pages) meminjam opsi
+> Firebase Android kalau platform web belum di-generate, karena Auth + Firestore hanya butuh
+> `apiKey` + `projectId` (`FirebaseService._options`). Mau konfigurasi web resmi? Jalankan
+> `flutterfire configure --platforms=android,ios,web`; opsi web itu otomatis dipakai. Kalau API key
+> Android suatu saat dibatasi "Android apps only" di Google Cloud Console, versi web akan ditolak
+> dan konfigurasi web resmi jadi wajib.
+
 > Kalau `flutterfire` tidak dikenali di Git Bash: tambahkan `%LOCALAPPDATA%\Pub\Cache\bin` ke PATH
 > (Windows), lalu buka terminal baru.
 

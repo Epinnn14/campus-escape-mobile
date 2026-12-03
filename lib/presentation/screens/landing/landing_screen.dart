@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../application/providers/online_provider.dart';
 import '../../../application/providers/session_provider.dart';
+import '../../../core/app_info.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
@@ -365,6 +366,8 @@ class _LandingScreenState extends ConsumerState<LandingScreen> {
                     textAlign: TextAlign.center,
                   ),
                 ),
+                const SizedBox(height: AppSpacing.xxs),
+                Center(child: Text('Versi ${AppInfo.version}', style: AppTypography.captionXs)),
 
                     ],
                   ),

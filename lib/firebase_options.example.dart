@@ -14,10 +14,14 @@
 import 'package:firebase_core/firebase_core.dart' show FirebaseOptions;
 
 class DefaultFirebaseOptions {
-  static FirebaseOptions get currentPlatform => const FirebaseOptions(
-        apiKey: 'PLACEHOLDER',
-        appId: 'PLACEHOLDER',
-        messagingSenderId: 'PLACEHOLDER',
-        projectId: 'PLACEHOLDER',
-      );
+  static FirebaseOptions get currentPlatform => android;
+
+  // Nama `android` harus ada: FirebaseService meminjamnya untuk web kalau
+  // platform web belum di-generate (lihat FirebaseService._options).
+  static const FirebaseOptions android = FirebaseOptions(
+    apiKey: 'PLACEHOLDER',
+    appId: 'PLACEHOLDER',
+    messagingSenderId: 'PLACEHOLDER',
+    projectId: 'PLACEHOLDER',
+  );
 }

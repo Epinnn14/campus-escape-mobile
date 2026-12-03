@@ -41,6 +41,15 @@
     html, body { margin: 0; padding: 0; background: #0B1220; height: 100%; overflow: hidden; overscroll-behavior: none; -webkit-touch-callout: none; }
     /* Sentuhan di atas elemen <video> diteruskan ke Flutter (tap = pause, double-tap = ±5 dtk). */
     video { pointer-events: none; }
+    /* Layar memuat: tampil sampai Flutter menggambar frame pertama. Tidak
+       menangkap sentuhan dan berada di bawah kanvas Flutter, jadi aman
+       walaupun gagal dihapus. */
+    #ce-loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 24px; text-align: center; pointer-events: none; color: #C9D3E0; font: 600 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    #ce-loading p { margin: 0; }
+    #ce-loading .ce-sub { font-weight: 400; font-size: 12px; color: #8A96A8; }
+    .ce-spinner { width: 34px; height: 34px; margin-bottom: 8px; border-radius: 50%; border: 3px solid #1E2A44; border-top-color: #F5A524; animation: ce-spin .9s linear infinite; }
+    @keyframes ce-spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .ce-spinner { animation-duration: 3s; } }
   </style>
 </head>
 <body>
@@ -52,6 +61,18 @@
     For more details:
     * https://docs.flutter.dev/platform-integration/web/initialization
   -->
+  <div id="ce-loading" role="status" aria-live="polite">
+    <div class="ce-spinner"></div>
+    <p>Memuat Campus Escape…</p>
+    <p class="ce-sub">Pertama kali dibuka butuh beberapa detik.</p>
+  </div>
+  <noscript><p style="color:#C9D3E0;text-align:center;padding:24px;font-family:system-ui,sans-serif">Campus Escape membutuhkan JavaScript. Aktifkan JavaScript di browser lalu muat ulang halaman ini.</p></noscript>
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      var el = document.getElementById('ce-loading');
+      if (el) el.remove();
+    });
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

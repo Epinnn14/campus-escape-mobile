@@ -38,16 +38,27 @@ class FirebaseService {
   FirebaseApp? _adminApp;
   bool _initialized = false;
 
+  /// Opsi Firebase untuk platform ini, atau null kalau platformnya belum
+  /// di-generate `flutterfire configure` (mis. Windows) → mode lokal.
+  ///
+  /// Web: pakai opsi web kalau sudah di-generate; kalau belum, PINJAM opsi
+  /// Android. Yang kita pakai hanya Auth + Firestore, dan keduanya cukup
+  /// dengan apiKey + projectId, jadi versi web bisa online tanpa mendaftarkan
+  /// app web terpisah. Begitu `flutterfire configure` dijalankan dengan
+  /// platform web, opsi web yang resmi otomatis dipakai (tanpa ubah kode).
+  static FirebaseOptions? get _options {
+    try {
+      return DefaultFirebaseOptions.currentPlatform;
+    } catch (_) {
+      return kIsWeb ? DefaultFirebaseOptions.android : null;
+    }
+  }
+
   /// true kalau `flutterfire configure` sudah dijalankan (projectId bukan
   /// placeholder). Dicek tanpa menyentuh plugin native.
   static bool get isConfigured {
-    try {
-      final o = DefaultFirebaseOptions.currentPlatform;
-      return o.projectId.isNotEmpty && o.projectId != 'PLACEHOLDER';
-    } catch (_) {
-      // Platform belum di-generate flutterfire (mis. web) → mode lokal.
-      return false;
-    }
+    final o = _options;
+    return o != null && o.projectId.isNotEmpty && o.projectId != 'PLACEHOLDER';
   }
 
   bool get isOnline => _initialized && _app != null;
@@ -57,7 +68,7 @@ class FirebaseService {
     final svc = FirebaseService._();
     if (!isConfigured) return svc;
     try {
-      final options = DefaultFirebaseOptions.currentPlatform;
+      final options = _options!;
       svc._app = await Firebase.initializeApp(options: options);
       svc._adminApp = await _initNamed(adminAppName, options);
       svc._initialized = true;

@@ -150,3 +150,4 @@ jobs:
           body: |
             **Android:** unduh `CampusEscape-*-android-arm64.apk` (HP keluaran 2017+, lebih kecil) atau `CampusEscape-*-android.apk` (universal), buka di HP, izinkan "install dari sumber tidak dikenal".
             **Windows:** unduh `CampusEscape-*-windows-x64.zip`, ekstrak, jalankan `CampusEscape.exe` (kalau SmartScreen muncul: *More info → Run anyway*).
+            **Tidak bisa install (iPhone, atau HP menolak APK)?** Buka versi web di browser HP: https://epinnn14.github.io/campus-escape-mobile/ — isinya sama dengan APK, termasuk kode acara dan leaderboard.

@@ -8,6 +8,7 @@ import '../../../application/providers/player_archive_provider.dart';
 import '../../../application/providers/room_settings_provider.dart';
 import '../../../application/providers/room_progress_provider.dart';
 import '../../../application/providers/session_provider.dart';
+import '../../../core/app_info.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
@@ -227,6 +228,8 @@ class ProfileScreen extends ConsumerWidget {
               danger: true,
               onTap: () => _confirmReset(context, ref),
             ),
+            const SizedBox(height: AppSpacing.md),
+            Center(child: Text('Campus Escape · versi ${AppInfo.version}', style: AppTypography.captionXs)),
           ],
         ),
       ),

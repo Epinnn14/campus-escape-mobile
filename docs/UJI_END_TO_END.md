@@ -8,7 +8,7 @@ Catat hasil tiap langkah: lolos / gagal + tangkapan layar kalau gagal.
 
 ## A. Persiapan (admin)
 
-- [ ] APK yang terpasang adalah versi terbaru (cek nomor versi di halaman Releases).
+- [ ] APK yang terpasang adalah versi terbaru: nomor versi di bawah tombol Mulai (atau di tab Profil) sama dengan halaman Releases, dan versi web menampilkan nomor yang sama.
 - [ ] Buka app → ikon kunci → login username + password → masuk ke daftar acara.
 - [ ] Buat acara baru (nama kunjungan + kode 3 huruf + 3 angka). Kode tampil besar dan bisa disalin.
 - [ ] Atur ruangan: matikan 1 ruangan, lalu nyalakan lagi (dipakai di langkah C).
@@ -17,7 +17,7 @@ Catat hasil tiap langkah: lolos / gagal + tangkapan layar kalau gagal.
 
 - [ ] HP 1 (Android): isi nama, no HP, sekolah, kode acara → masuk ke Home.
 - [ ] HP 2 (Android): sama, dengan nama berbeda.
-- [ ] iPhone / laptop (web): buka lewat QR → kolom kode acara muncul → masuk dengan kode yang sama (Berlaku setelah versi web dibuat online, lihat README bagian "Versi web".)
+- [ ] iPhone / laptop (web): buka lewat QR → kolom kode acara muncul → masuk dengan kode yang sama
 - [ ] Kode salah / acara tidak ada → pesan error, tidak bisa lanjut.
 - [ ] Kode `FREE` → masuk tanpa acara, muncul pemberitahuan skor hanya tersimpan di perangkat.
 - [ ] Di panel admin, ketiga peserta muncul di daftar peserta live.

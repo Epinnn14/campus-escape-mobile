@@ -22,7 +22,7 @@
 
 <img src="docs/qr_web.png" alt="QR ke versi web Campus Escape" width="170" align="right">
 
-**Coba sekarang tanpa install (iPhone & Android):** buka **https://epinnn14.github.io/campus-escape-mobile/** di Safari/Chrome HP, atau scan QR di samping. Versi web saat ini berjalan di **mode lokal** (main bebas, tanpa kode acara dan leaderboard acara) sampai konfigurasi Firebase untuk web ditambahkan; di APK, kalau tidak sedang ikut kunjungan isi kode **`FREE`**. Di iPhone: tombol *Share* → **Add to Home Screen** supaya jadi ikon app layar penuh (PWA). Versi web di-deploy otomatis dari branch `main` (`.github/workflows/web.yml`).
+**Coba sekarang tanpa install (iPhone & Android):** buka **https://epinnn14.github.io/campus-escape-mobile/** di Safari/Chrome HP, atau scan QR di samping. Versi web **sama dengan APK**: memakai backend Firebase yang sama, jadi peserta yang tidak bisa memasang APK (iPhone, atau HP yang menolak install) tetap bisa masuk dengan **kode acara** dan muncul di leaderboard. Kalau tidak sedang ikut kunjungan, isi kode **`FREE`** (main bebas). Nomor versi tampil di bawah tombol Mulai dan di tab Profil, jadi mudah dicek apakah web dan APK sudah versi yang sama. Di iPhone: tombol *Share* → **Add to Home Screen** supaya jadi ikon app layar penuh (PWA). Versi web di-deploy otomatis dari branch `main` (`.github/workflows/web.yml`).
 
 | Platform | Cara |
 |---|---|
@@ -36,7 +36,7 @@ APK & .exe dibuat otomatis oleh GitHub Actions (`.github/workflows/release.yml`)
 
 **Versi:** 0.9.5 · **Status:** MVP playable — mode lokal (single-device) **atau** mode online (Firebase, multi-HP + panel admin online) · **Platform:** Android (APK), Web/PWA (iPhone & Android), Windows (.exe)
 
-> **Apa yang baru di 0.9.5 (2 Desember 2026):** **ikon app diganti** jadi emblem logo BINUS (tanpa tulisan), diambil dari `assets/images/logos/binus.png` yang resolusinya tinggi sehingga lebih tajam dari ikon sebelumnya. Berlaku di Android (termasuk adaptive icon), web/PWA, iOS, macOS, dan Windows. Rilis pertama yang bisa di-install langsung menimpa versi sebelumnya (0.9.4) tanpa uninstall.
+> **Apa yang baru di 0.9.5 (3 Desember 2026):** **versi web kini online seperti APK** (kode acara, leaderboard, panel admin) sebagai pilihan bagi yang tidak bisa memasang app, dengan layar "Memuat…" saat pertama dibuka. **Ikon app diganti** jadi emblem logo BINUS (tanpa tulisan) dari `assets/images/logos/binus.png` yang resolusinya tinggi; berlaku di Android (termasuk adaptive icon), web/PWA, iOS, macOS, dan Windows. **Nomor versi** tampil di Landing dan Profil. Build number Android (`versionCode`) sekarang ikut naik tiap rilis (`0.9.5+905`). Logo yang tidak dipakai dikeluarkan dari APK. Rilis pertama yang bisa di-install langsung menimpa versi sebelumnya (0.9.4) tanpa uninstall.
 >
 > **Apa yang baru di 0.9.4 (2 Desember 2026):** **APK ditandatangani kunci rilis tetap** (secret `ANDROID_KEYSTORE_B64` + `ANDROID_KEYSTORE_PASSWORD`), jadi versi berikutnya bisa di-install menimpa versi lama tanpa uninstall — pindah dari 0.9.3 ke 0.9.4 masih perlu uninstall sekali karena kuncinya berganti. **Font dibundel** di `assets/google_fonts/` (tidak perlu internet saat pertama dibuka). **Adaptive icon** Android. **Ruang 10**: pesan jebakan diambil acak dari 10 pesan (2 jebakan + 2 aman), tidak bisa dihafal. **Ruang 9**: bulatan nomor contoh lebih mudah disentuh. Di balik layar: workflow **`ci.yml`** (`flutter analyze` + `flutter test` tiap push ke `main`), aturan AI dan penilaian pesan dipindah ke `puzzle_engine.dart` (`AiLabEngine`, `InboxEngine`) dengan test `room_logic_test.dart`, `collection_screen.dart` dan `online_admin_screen.dart` dipecah jadi beberapa file `part`, dan checklist gladi acara di `docs/UJI_END_TO_END.md`.
 >
@@ -44,7 +44,7 @@ APK & .exe dibuat otomatis oleh GitHub Actions (`.github/workflows/release.yml`)
 >
 > **Apa yang baru di 0.9.2 (25 November 2026):** kode acara **`FREE`** untuk main bebas tanpa acara (ada petunjuknya di bawah kolom kode; skor hanya tersimpan di perangkat). Ruangan: **Game Dev jadi 5 level** yang makin cepat, **Mobile Dev jadi 2 layar** (pendaftaran lalu halaman masuk) dengan komponen yang diacak, **Database jadi 12 siswa** (6 kiri, 6 kanan) dengan 5 kelas di tengah, dan **peta Jaringan** berwarna hijau kalau langkahnya benar, merah kalau salah. Teks pembuka Landing diperbarui. Rilis: build Windows diperbaiki dan APK tetap terbit walau build Windows gagal.
 >
-> **Catatan build publik:** APK dari Releases sudah berjalan di **mode online** (secret `FIREBASE_OPTIONS_DART_B64` terisi) dan ditandatangani kunci rilis tetap. Versi web masih **mode lokal** karena konfigurasi Firebase-nya belum mencakup platform web (lihat §13). Tanpa secret, semua build CI berjalan di mode lokal.
+> **Catatan build publik:** APK dari Releases dan versi web berjalan di **mode online** (secret `FIREBASE_OPTIONS_DART_B64` terisi); APK ditandatangani kunci rilis tetap. Versi web meminjam konfigurasi Firebase Android (lihat §3 "Versi web"). Tanpa secret, semua build CI berjalan di mode lokal.
 >
 > **Apa yang baru di 0.9.1 (Oktober–November 2026):** bisa dicoba **tanpa install** lewat versi web/PWA di GitHub Pages (QR di atas) dan sebagai **app Windows** (`CampusEscape.exe`); APK arm64 yang lebih kecil; rilis otomatis lewat GitHub Actions. Tampilan: **tekstur latar sirkuit** yang ikut warna robot, **pop-up profil dosen**, video profil dengan gesture (tap = pause, tap 2× kanan/kiri = ±5 detik, mute), dan semua link sumber **langsung terbuka di browser**. Di balik layar: migrasi ke **Flutter 3.50 + `material_ui`** (pengganti `package:flutter/material.dart` yang deprecated), `go_router` 18, toolchain Android baru (Gradle 9.5.0, AGP 9.3.1, Kotlin 2.4.20), kode mati dibersihkan (fitur regu, puzzle urutan lama), gambar thumbnail di-decode lebih hemat.
 >
@@ -173,7 +173,7 @@ Tanpa secrets, build CI memakai `lib/firebase_options.example.dart` (**mode loka
 
 **Cek otomatis (CI):** workflow `ci.yml` menjalankan `flutter analyze` + `flutter test` tiap push / pull request ke `main`.
 
-**Versi web (GitHub Pages):** workflow `web.yml` build `flutter build web --release --base-href /campus-escape-mobile/` tiap push ke `main`. Sekali saja di repo: Settings → Pages → Source = **GitHub Actions**. Supaya versi web ikut online, jalankan `flutterfire configure --platforms=android,ios,web`, perbarui secret `FIREBASE_OPTIONS_DART_B64`, dan tambahkan `epinnn14.github.io` di Firebase Console → Authentication → Settings → Authorized domains.
+**Versi web (GitHub Pages):** workflow `web.yml` build `flutter build web --release --base-href /campus-escape-mobile/` tiap push ke `main`. Sekali saja di repo: Settings → Pages → Source = **GitHub Actions**. Versi web online dengan **meminjam opsi Firebase Android** (`FirebaseService._options`): Auth dan Firestore hanya butuh `apiKey` + `projectId`, jadi tidak perlu mendaftarkan app web terpisah. Kalau nanti butuh konfigurasi web resmi (mis. untuk App Check, atau kalau API key Android dibatasi hanya untuk aplikasi Android), jalankan `flutterfire configure --platforms=android,ios,web` dan perbarui secret `FIREBASE_OPTIONS_DART_B64`; opsi web itu otomatis dipakai tanpa ubah kode. Karena `web.yml` dan rilis APK sama-sama dibangun dari `main`, push `main` dulu baru tag supaya web dan APK berisi versi yang sama.
 
 **Mode online (opsional):** ikuti `docs/FIREBASE_SETUP.md` — buat project Firebase, `flutterfire configure` (menimpa `lib/firebase_options.dart`), buat akun admin (`<username>@admin.campusescape.app` + dokumen `admins/{uid}`), lalu `firebase deploy --only firestore:rules`. Build yang belum dikonfigurasi otomatis jalan di mode lokal.
 
@@ -279,7 +279,8 @@ campus_escape/
 │               ├── ai_lab_room_screen.dart
 │               └── cyber_security_room_screen.dart
 ├── assets/images/gallery/         # campus_hero(.jpg/_wide.jpg) gedung BINUS @Bekasi + campus_01..05.jpg fasilitas
-├── assets/images/logos/           # binus.png (logo resmi; emblemnya = sumber ikon app), himti.png, binus_socs.png (logo lengkap SoCS), socs.png (placeholder lama)
+├── assets/images/logos/           # binus.png (logo resmi; emblemnya = sumber ikon app), himti.png
+├── docs/branding/                 # binus_socs.png (logo lengkap SoCS, tidak ikut ke APK)
 ├── assets/images/lecturers/       # dosen_01..05.jpg (foto resmi dari binus.ac.id/bekasi/csse)
 ├── assets/video/                  # socs_profile.mp4 (+ poster) — video profil SoCS
 ├── assets/google_fonts/           # font dibundel (SpaceGrotesk-Bold, Manrope-Regular/Medium/SemiBold/Bold, JetBrainsMono-Medium) + lisensi OFL
@@ -293,7 +294,8 @@ campus_escape/
     ├── puzzle_engine_test.dart
     ├── room_logic_test.dart       # AiLabEngine (aturan tebakan AI) + InboxEngine (pesan jebakan)
     ├── registration_format_test.dart
-    └── event_code_test.dart
+    ├── event_code_test.dart
+    └── app_info_test.dart         # AppInfo.version harus sama dengan versi di pubspec.yaml
 ```
 
 Pembagian layer: `data` (model + storage) → `domain` (logic murni, tanpa Flutter) → `application` (state/Riverpod) → `presentation` (UI). Arah dependency selalu ke bawah; `presentation` tidak pernah menyentuh Hive langsung.
@@ -481,7 +483,7 @@ Home, Kampus, Summary, sertifikat, dan aturan unlock otomatis mengikuti `RoomCat
 - Semua layout dihitung dari lebar layar (`MediaQuery.sizeOf` / `LayoutBuilder`), bukan angka tetap: peta, carousel, bingkai HP di ruang Mobile Dev, topologi jaringan, tombol hewan di ruang AI, kolom kabel di ruang Database. Skala font sistem dibatasi 0,85–1,15 di `app.dart` supaya mini-game tetap muat di HP kecil maupun saat pengguna memperbesar font.
 - Di web (`flutter run -d chrome`) lebar dikunci 430 px dan `MediaQuery.size` ikut dikunci, jadi tampilannya sama seperti di HP.
 - **Android:** `minSdk` 23 (Android 6.0, kebutuhan Firebase Auth); `targetSdk` mengikuti default Flutter. Tidak ada permission tambahan — sertifikat dibagikan lewat share sheet (`printing`), tidak menulis ke storage langsung. Ikon: adaptive icon (`mipmap-anydpi-v26`) dengan emblem BINUS di zona aman, plus ikon lama untuk Android 7 ke bawah. APK rilis ditandatangani kunci tetap (lihat §3).
-- **Web / PWA:** `manifest.json` + meta iOS sudah diisi (nama, warna #0B1220) jadi bisa *Add to Home Screen* di iPhone/Android. Unduh CSV di web memakai `XFile.fromData` + Web Share API (Safari iOS & Chrome Android); `path_provider` tidak dipakai di web.
+- **Web / PWA:** `manifest.json` + meta iOS sudah diisi (nama, warna #0B1220) jadi bisa *Add to Home Screen* di iPhone/Android. `web/index.html` menampilkan layar "Memuat Campus Escape…" sampai frame pertama Flutter muncul. Unduh CSV di web memakai `XFile.fromData` + Web Share API (Safari iOS & Chrome Android); `path_provider` tidak dipakai di web.
 - **Windows (.exe):** app dibingkai 430 px di tengah window (`_isWideScreenPlatform` di `app.dart`), window default 470×900. `video_player` belum mendukung Windows → kartu video menampilkan pesan, sisanya (Firebase, CSV, sertifikat) berjalan normal. Nama binary `CampusEscape.exe` (`windows/CMakeLists.txt`).
 - **iOS:** folder `ios/` sudah ada; `Podfile` dibuat otomatis saat `flutter build ios` / `flutter run` pertama di macOS (butuh Xcode + CocoaPods). Paket `printing` memerlukan iOS 11+, sudah dipenuhi default Flutter. Preview & share PDF memakai share sheet bawaan iOS. Build iOS hanya bisa dilakukan di macOS; kode Dart-nya sama persis.
 
@@ -521,7 +523,7 @@ Checklist manual sebelum demo:
 
 | Item | Status | Catatan |
 |---|---|---|
-| Logo SoCS | Sebagian | File logo lengkap ada (`assets/images/logos/binus_socs.png`, resolusi rendah) tapi belum dipakai di app; ikon app memakai emblem BINUS dari `binus.png`. Butuh file HD/vektor untuk dipasang di `BrandLogos` |
+| Logo SoCS | Sebagian | File logo lengkap ada (`docs/branding/binus_socs.png`, resolusi rendah) tapi belum dipakai di app; ikon app memakai emblem BINUS dari `binus.png`. Butuh file HD/vektor untuk dipasang di `BrandLogos` |
 | Leaderboard lintas perangkat | **Selesai (0.9)** | Mode online via Firestore per acara; butuh `flutterfire configure` + deploy rules |
 | Password admin lokal | Plain di Hive | Hanya untuk mode lokal/booth; mode online memakai Firebase Auth (username+password) + rules |
 | App Check (Play Integrity) | Belum | Hardening opsional: tolak request dari luar APK resmi. Lihat `docs/FIREBASE_SETUP.md` §8 |
@@ -531,7 +533,7 @@ Checklist manual sebelum demo:
 | Font offline | **Selesai (0.9.4)** | Dibundel di `assets/google_fonts/` |
 | Kunci rilis APK | **Selesai (0.9.4)** | APK baru bisa menimpa versi lama; keystore & password disimpan pengelola, tidak di repo |
 | Cek otomatis (CI) | **Selesai (0.9.4)** | `ci.yml`: analyze + test tiap push / PR ke `main` |
-| Versi web online | Belum | Jalankan `flutterfire configure --platforms=android,ios,web`, perbarui secret `FIREBASE_OPTIONS_DART_B64`, push ke `main`. Sampai itu dilakukan, web = mode lokal |
+| Versi web online | **Selesai (0.9.5)** | Meminjam opsi Firebase Android. Opsional: daftarkan app web resmi lewat `flutterfire configure --platforms=android,ios,web` |
 | Gladi end-to-end | Belum dijalankan | Checklist di `docs/UJI_END_TO_END.md` (admin + beberapa HP) |
 | Unit test logika ruangan | Sebagian | Ruang 9 & 10 sudah di `puzzle_engine.dart` + test; 8 ruangan lain masih di widget |
 | Google Play Store | Belum | Butuh akun developer (idealnya akun resmi BINUS karena memakai logo BINUS), build `.aab`, kebijakan privasi, dan formulir Data safety |
