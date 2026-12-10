@@ -3,7 +3,7 @@
 ![Flutter](https://img.shields.io/badge/Flutter-3.50-02569B?logo=flutter&logoColor=white)
 ![Dart](https://img.shields.io/badge/Dart-3.14-0175C2?logo=dart&logoColor=white)
 ![Firebase](https://img.shields.io/badge/Firebase-Firestore%20%2B%20Auth-FFCA28?logo=firebase&logoColor=black)
-![Version](https://img.shields.io/badge/version-0.9.5-F5A524)
+![Version](https://img.shields.io/badge/version-0.9.6-F5A524)
 ![Platform](https://img.shields.io/badge/platform-Android%20%7C%20Web%2FPWA%20%7C%20Windows-131C2E)
 
 **Escape room di dalam genggaman.** Siswa SMA/SMK yang berkunjung ke School of Computer Science (SoCS) BINUS @Bekasi "terkunci" di kampus dan harus memecahkan **10 ruangan mini-game** — Algoritma, UI/UX, Data Science, Game Dev, Mobile Dev, Jaringan, Software Engineering, Database, lalu dua bonus AI & Cyber Security. Setiap ruangan memperkenalkan satu disiplin IT lewat bermain, bukan presentasi satu arah; selesai satu ruangan, muncul *Insight Card* yang menjelaskan apa yang baru saja mereka lakukan.
@@ -34,8 +34,10 @@ APK & .exe dibuat otomatis oleh GitHub Actions (`.github/workflows/release.yml`)
 
 > Dokumentasi lengkap: [Setup Firebase](docs/FIREBASE_SETUP.md) · [Design system](DESIGN.md) · [Master sheet](docs/Campus_Escape_Master_Sheet.xlsx) · daftar isi di bawah.
 
-**Versi:** 0.9.5 · **Status:** MVP playable — mode lokal (single-device) **atau** mode online (Firebase, multi-HP + panel admin online) · **Platform:** Android (APK), Web/PWA (iPhone & Android), Windows (.exe)
+**Versi:** 0.9.6 · **Status:** MVP playable — mode lokal (single-device) **atau** mode online (Firebase, multi-HP + panel admin online) · **Platform:** Android (APK), Web/PWA (iPhone & Android), Windows (.exe)
 
+> **Apa yang baru di 0.9.6 (10 Desember 2026):** **sertifikat didesain ulang jadi 2 halaman**: halaman depan dengan latar terang, emblem BINUS samar, judul dua warna, nama berhuruf serif, chip bidang, lencana skor, dan stempel; halaman belakang dengan foto gedung BINUS @Bekasi dan logo hitam "BINUS UNIVERSITY School of Computer Science". Pratinjau sertifikat kini landscape (tanpa area putih kosong). **Semua logo BINUS di app memakai versi bergaris silang**, termasuk ikon app. Perbaikan: chip bidang di sertifikat lama digambar sebagai bentuk biru besar yang menutupi teks; layar tidak lagi "melar" saat ditarik melewati batas (efek stretch Android 12+ dimatikan); teks kartu sertifikat di Ringkasan disesuaikan saat semua ruangan selesai.
+>
 > **Apa yang baru di 0.9.5 (3 Desember 2026):** **versi web kini online seperti APK** (kode acara, leaderboard, panel admin) sebagai pilihan bagi yang tidak bisa memasang app, dengan layar "Memuat…" saat pertama dibuka. **Ikon app diganti** jadi emblem logo BINUS (tanpa tulisan) dari `assets/images/logos/binus.png` yang resolusinya tinggi; berlaku di Android (termasuk adaptive icon), web/PWA, iOS, macOS, dan Windows. **Nomor versi** tampil di Landing dan Profil. Build number Android (`versionCode`) sekarang ikut naik tiap rilis (`0.9.5+905`). Logo yang tidak dipakai dikeluarkan dari APK. Rilis pertama yang bisa di-install langsung menimpa versi sebelumnya (0.9.4) tanpa uninstall.
 >
 > **Apa yang baru di 0.9.4 (2 Desember 2026):** **APK ditandatangani kunci rilis tetap** (secret `ANDROID_KEYSTORE_B64` + `ANDROID_KEYSTORE_PASSWORD`), jadi versi berikutnya bisa di-install menimpa versi lama tanpa uninstall — pindah dari 0.9.3 ke 0.9.4 masih perlu uninstall sekali karena kuncinya berganti. **Font dibundel** di `assets/google_fonts/` (tidak perlu internet saat pertama dibuka). **Adaptive icon** Android. **Ruang 10**: pesan jebakan diambil acak dari 10 pesan (2 jebakan + 2 aman), tidak bisa dihafal. **Ruang 9**: bulatan nomor contoh lebih mudah disentuh. Di balik layar: workflow **`ci.yml`** (`flutter analyze` + `flutter test` tiap push ke `main`), aturan AI dan penilaian pesan dipindah ke `puzzle_engine.dart` (`AiLabEngine`, `InboxEngine`) dengan test `room_logic_test.dart`, `collection_screen.dart` dan `online_admin_screen.dart` dipecah jadi beberapa file `part`, dan checklist gladi acara di `docs/UJI_END_TO_END.md`.
@@ -163,8 +165,8 @@ flutter build windows --release
 **Rilis otomatis (APK + .exe) ke GitHub Releases:**
 
 ```bash
-git tag v0.9.5
-git push origin v0.9.5        # Actions build keduanya, lalu lampirkan ke Releases
+git tag v0.9.6
+git push origin v0.9.6        # Actions build keduanya, lalu lampirkan ke Releases
 ```
 
 Tanpa secrets, build CI memakai `lib/firebase_options.example.dart` (**mode lokal: kolom Kode acara tidak muncul**). Supaya APK dari GitHub online, tambahkan secret `FIREBASE_OPTIONS_DART_B64` di Settings → Secrets and variables → Actions. Isinya base64 dari `lib/firebase_options.dart`; di PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("lib\firebase_options.dart")) | Set-Clipboard` lalu tempel. Secret yang sama dipakai build web, jadi versi web ikut online (lihat "Versi web" di bawah).
@@ -179,11 +181,9 @@ Tanpa secrets, build CI memakai `lib/firebase_options.example.dart` (**mode loka
 
 **Font offline:** Space Grotesk, Manrope, dan JetBrains Mono dibundel di `assets/google_fonts/` (file statis hasil instancing dari variable font resmi di `github.com/google/fonts`, lisensi SIL OFL ikut disertakan). `google_fonts` memakai file itu lebih dulu, jadi app tidak butuh internet untuk font. Kalau menambah weight atau keluarga font baru di `app_typography.dart`, tambahkan file `<Keluarga>-<Weight>.ttf`-nya ke folder itu; kalau tidak, varian tersebut diunduh saat pertama dipakai.
 
-**Logo & foto (sudah asli):** `assets/images/logos/binus.png` (dari PDF logo resmi, crop mark dibuang) dan `himti.png` dipakai di peta dan sertifikat. Foto fasilitas `assets/images/gallery/campus_01..05.jpg` dari tim SoCS (diperkecil ke lebar maks 1200 px). Untuk menambah foto: taruh file di folder itu dan tambah entri di `CampusPhotos.all` (`socs_fact.dart`).
+**Logo & foto:** `assets/images/logos/binus.png` adalah logo BINUS UNIVERSITY versi bergaris silang (dipakai di Landing, Peta, dan sertifikat); `himti.png` dipakai di Peta dan tab Kampus. Foto fasilitas `assets/images/gallery/campus_01..05.jpg` dari tim SoCS (diperkecil ke lebar maks 1200 px). Untuk menambah foto: taruh file di folder itu dan tambah entri di `CampusPhotos.all` (`socs_fact.dart`). Salinan semua foto, logo, dan ikon yang dipakai app dikumpulkan di **`docs/aset_visual/`** (lengkap dengan daftar pemakaiannya).
 
 **Video profil:** `assets/video/socs_profile.mp4` adalah versi terkompresi (640×360, ±7 MB) dari video 720p resmi supaya APK tidak membengkak; poster `socs_profile_poster.jpg`. Kalau mau kualitas lebih tinggi, ganti file dengan nama sama (ukuran APK ikut naik).
-
-**Foto kampus lama:** `campus_01.png` … `campus_06.png` (gambar bertulisan "PLACEHOLDER"). Ganti dengan foto asli BINUS @Bekasi / SoCS dengan **nama file yang sama** (disarankan 900×600 px, landscape, PNG/JPG — kalau JPG, ubah ekstensi di `lib/data/models/socs_fact.dart` → `CampusPhotos.all`). Caption & deskripsi tiap foto juga diatur di file itu.
 
 **Reset data saat development:** Profil → Pengaturan → "Reset progres sesi", atau uninstall app. Hive box bernama `campus_escape_v2`; kalau struktur model berubah lagi, ganti nama box di `local_storage_service.dart` supaya data lama otomatis diabaikan.
 
@@ -228,7 +228,7 @@ campus_escape/
 │   │   ├── engines/
 │   │   │   └── puzzle_engine.dart     # ScoreCalculator, CipherEngine, AiLabEngine, InboxEngine (pure Dart)
 │   │   └── services/
-│   │       ├── certificate_service.dart # CertificateData + CertificateService.build() → PDF bytes
+│   │       ├── certificate_service.dart # CertificateData + CertificateService.build() → PDF 2 halaman (depan + belakang)
 │   │       └── admin_export_service.dart # CSV pemain: header/rows/csv(), unduh via share sheet (share_plus)
 │   ├── application/
 │   │   └── providers/
@@ -278,9 +278,9 @@ campus_escape/
 │               ├── database_room_screen.dart
 │               ├── ai_lab_room_screen.dart
 │               └── cyber_security_room_screen.dart
-├── assets/images/gallery/         # campus_hero(.jpg/_wide.jpg) gedung BINUS @Bekasi + campus_01..05.jpg fasilitas
-├── assets/images/logos/           # binus.png (logo resmi; emblemnya = sumber ikon app), himti.png
-├── docs/branding/                 # binus_socs.png (logo lengkap SoCS, tidak ikut ke APK)
+├── assets/images/gallery/         # campus_hero(.jpg/_wide.jpg) gedung BINUS @Bekasi + campus_01..05.jpg fasilitas + certificate_back_bg.jpg (latar halaman belakang sertifikat)
+├── assets/images/logos/           # binus.png (logo BINUS bergaris silang), himti.png, binus_emblem_watermark.png + binus_socs_black.png (sertifikat)
+├── docs/branding/                 # sumber logo, tidak ikut ke APK: binus_emblem_garis.png (sumber ikon app), binus_tanpa_garis.png (logo lama), binus_socs.png
 ├── assets/images/lecturers/       # dosen_01..05.jpg (foto resmi dari binus.ac.id/bekasi/csse)
 ├── assets/video/                  # socs_profile.mp4 (+ poster) — video profil SoCS
 ├── assets/google_fonts/           # font dibundel (SpaceGrotesk-Bold, Manrope-Regular/Medium/SemiBold/Bold, JetBrainsMono-Medium) + lisensi OFL
@@ -289,6 +289,7 @@ campus_escape/
 ├── docs/Campus_Escape_Master_Sheet.xlsx
 ├── docs/FIREBASE_SETUP.md         # panduan mode online langkah demi langkah
 ├── docs/UJI_END_TO_END.md         # checklist gladi: admin + beberapa HP, dari buat acara sampai unduh CSV
+├── docs/aset_visual/              # salinan semua foto, logo, dan ikon yang dipakai app (foto/, logo/, ikon/ + README daftar pemakaian)
 ├── tool/contoh_sertifikat.dart    # `flutter test tool/contoh_sertifikat.dart` → assets/contoh/sertifikat_contoh.pdf (contoh, tidak ikut APK)
 └── test/
     ├── puzzle_engine_test.dart
@@ -482,7 +483,7 @@ Home, Kampus, Summary, sertifikat, dan aturan unlock otomatis mengikuti `RoomCat
 
 - Semua layout dihitung dari lebar layar (`MediaQuery.sizeOf` / `LayoutBuilder`), bukan angka tetap: peta, carousel, bingkai HP di ruang Mobile Dev, topologi jaringan, tombol hewan di ruang AI, kolom kabel di ruang Database. Skala font sistem dibatasi 0,85–1,15 di `app.dart` supaya mini-game tetap muat di HP kecil maupun saat pengguna memperbesar font.
 - Di web (`flutter run -d chrome`) lebar dikunci 430 px dan `MediaQuery.size` ikut dikunci, jadi tampilannya sama seperti di HP.
-- **Android:** `minSdk` 23 (Android 6.0, kebutuhan Firebase Auth); `targetSdk` mengikuti default Flutter. Tidak ada permission tambahan — sertifikat dibagikan lewat share sheet (`printing`), tidak menulis ke storage langsung. Ikon: adaptive icon (`mipmap-anydpi-v26`) dengan emblem BINUS di zona aman, plus ikon lama untuk Android 7 ke bawah. APK rilis ditandatangani kunci tetap (lihat §3).
+- **Android:** `minSdk` 23 (Android 6.0, kebutuhan Firebase Auth); `targetSdk` mengikuti default Flutter. Tidak ada permission tambahan — sertifikat dibagikan lewat share sheet (`printing`), tidak menulis ke storage langsung. Ikon: adaptive icon (`mipmap-anydpi-v26`) dengan emblem BINUS bergaris silang di zona aman, plus ikon lama untuk Android 7 ke bawah. APK rilis ditandatangani kunci tetap (lihat §3).
 - **Web / PWA:** `manifest.json` + meta iOS sudah diisi (nama, warna #0B1220) jadi bisa *Add to Home Screen* di iPhone/Android. `web/index.html` menampilkan layar "Memuat Campus Escape…" sampai frame pertama Flutter muncul. Unduh CSV di web memakai `XFile.fromData` + Web Share API (Safari iOS & Chrome Android); `path_provider` tidak dipakai di web.
 - **Windows (.exe):** app dibingkai 430 px di tengah window (`_isWideScreenPlatform` di `app.dart`), window default 470×900. `video_player` belum mendukung Windows → kartu video menampilkan pesan, sisanya (Firebase, CSV, sertifikat) berjalan normal. Nama binary `CampusEscape.exe` (`windows/CMakeLists.txt`).
 - **iOS:** folder `ios/` sudah ada; `Podfile` dibuat otomatis saat `flutter build ios` / `flutter run` pertama di macOS (butuh Xcode + CocoaPods). Paket `printing` memerlukan iOS 11+, sudah dipenuhi default Flutter. Preview & share PDF memakai share sheet bawaan iOS. Build iOS hanya bisa dilakukan di macOS; kode Dart-nya sama persis.
@@ -512,7 +513,7 @@ Checklist manual sebelum demo:
 - [ ] Home: carousel foto berputar sendiri, bisa digeser terus (loop), dot indikator ikut
 - [ ] Tutup paksa app → progres tetap
 - [ ] Selesaikan 8 core → bonus terbuka; selesaikan semua → Home menampilkan kartu "Semua ruangan terbuka" → Summary
-- [ ] Summary: "Lihat dulu" membuka preview PDF (logo BINUS kiri atas, pita + stempel di kanan, chip bidang sesuai ruangan yang selesai); "Unduh sertifikat" membuka share sheet dan file PDF tersimpan/terkirim
+- [ ] Summary: "Lihat dulu" membuka preview PDF landscape 2 halaman tanpa area putih kosong (hal. 1: logo BINUS kiri atas, pil predikat kanan atas, chip bidang sesuai ruangan yang selesai, lencana skor, stempel; hal. 2: foto BINUS @Bekasi + logo hitam SoCS); "Unduh sertifikat" membuka share sheet dan file PDF tersimpan/terkirim
 - [ ] Profil → Ganti robot avatar → berubah di Home; Reset progres → kembali ke Landing
 - [ ] Online (setelah `flutterfire configure` + deploy rules): Landing menampilkan "Kode acara"; kode salah ditolak; kode benar → Home menampilkan banner acara; selesai 1 ruangan → muncul di Peserta live admin & leaderboard HP lain; admin matikan ruangan → peta peserta berubah tanpa restart; "Pemenang: juara 1" → banner di semua HP; "Tutup acara" → skor baru tidak masuk; Unduh CSV berisi no HP
 - [ ] Admin lokal (build tanpa Firebase): ikon kunci di Home → password salah ditolak, `socs2026` masuk; daftar pemain berisi pemain aktif; Lihat CSV membuka tabel; Unduh CSV membuka share sheet dengan file .csv; matikan Ruang 2 → peta tinggal 9 node dan Ruang 3 terbuka setelah Ruang 1; ubah XP Ruang 1 → skor saat selesai ikut; ganti password → password lama ditolak; setelah Reset pemain aktif, pemain lama masih ada di daftar admin & leaderboard
@@ -523,13 +524,13 @@ Checklist manual sebelum demo:
 
 | Item | Status | Catatan |
 |---|---|---|
-| Logo SoCS | Sebagian | File logo lengkap ada (`docs/branding/binus_socs.png`, resolusi rendah) tapi belum dipakai di app; ikon app memakai emblem BINUS dari `binus.png`. Butuh file HD/vektor untuk dipasang di `BrandLogos` |
+| Logo SoCS | Sebagian | Logo hitam "BINUS UNIVERSITY School of Computer Science" dipakai di halaman belakang sertifikat. Logo BINUS berwarna (bergaris silang) yang dipakai di app dan ikon berasal dari file 286 px, jadi agak lembut di ukuran besar; butuh file HD/vektor |
 | Leaderboard lintas perangkat | **Selesai (0.9)** | Mode online via Firestore per acara; butuh `flutterfire configure` + deploy rules |
 | Password admin lokal | Plain di Hive | Hanya untuk mode lokal/booth; mode online memakai Firebase Auth (username+password) + rules |
 | App Check (Play Integrity) | Belum | Hardening opsional: tolak request dari luar APK resmi. Lihat `docs/FIREBASE_SETUP.md` §8 |
 | Skala ribuan peserta | Siap (0.9) | Leaderboard top-50 + peringkat via count aggregate; admin top-100 + aggregate; ekspor per 500. Untuk >ribuan peserta per hari perlu paket Blaze — `docs/FIREBASE_SETUP.md` §7 |
 | Admin Dashboard lanjutan | Sebagian | Panel admin online sudah ada (acara, peserta live, pemenang, ekspor, ruangan per acara). Belum: heatmap ruangan tersulit, dashboard web |
-| Sertifikat: logo resmi | Selesai | Logo BINUS resmi dicetak di kanan atas; kalau file tidak ada, otomatis diganti badge teks |
+| Sertifikat: desain | **Selesai (0.9.6)** | 2 halaman landscape. Tanpa tanda tangan: baru bisa ditambahkan kalau ada berkas tanda tangan resmi dari pejabat berwenang |
 | Font offline | **Selesai (0.9.4)** | Dibundel di `assets/google_fonts/` |
 | Kunci rilis APK | **Selesai (0.9.4)** | APK baru bisa menimpa versi lama; keystore & password disimpan pengelola, tidak di repo |
 | Cek otomatis (CI) | **Selesai (0.9.4)** | `ci.yml`: analyze + test tiap push / PR ke `main` |
@@ -553,6 +554,7 @@ Fase: **1** 10 mini-game + progres lokal + sertifikat PDF ✔ → **2** leaderbo
 | Project Claude "Internship" → `claude/catatan-keputusan.md` | Log keputusan produk & teknis |
 | Project Claude "Internship" → canvas "Campus Escape UI v0.9" | Desain hi-fi 27 screen (artboard HTML) — diimpor ke Figma via plugin html.to.design |
 | `docs/FIREBASE_SETUP.md` | Panduan mode online: project Firebase, `flutterfire configure`, akun admin username+password, deploy rules, alur hari-H, troubleshooting |
+| `docs/aset_visual/` | Semua foto, logo, dan ikon yang dipakai app di satu folder, dengan daftar di mana tiap file dipakai |
 | `docs/UJI_END_TO_END.md` | Checklist gladi sebelum hari acara: admin + beberapa HP, dari buat acara sampai unduh CSV dan pembaruan app |
 | `firestore.rules` | Security Rules (sumber kebenaran untuk keamanan mode online) |
 | `docs/Campus_Escape_Master_Sheet.xlsx` | Master sheet panitia: info 10 ruangan + mini-game, kunci jawaban (termasuk kunci per ciri hewan & aturan acak), petunjuk, pesan feedback, aturan skor (dengan simulasi), 15 info Galeri, alur & unlock, **Panel Admin** (password & cara pakai) |

@@ -17,6 +17,16 @@ bool get _isWideScreenPlatform =>
     defaultTargetPlatform == TargetPlatform.macOS ||
     defaultTargetPlatform == TargetPlatform.linux;
 
+/// Tanpa efek "stretch" Android 12+ saat layar ditarik melewati batas: efek
+/// itu memelarkan seluruh isi layar, sehingga teks dan kartu terlihat gepeng.
+/// Scroll tetap berhenti di batasnya seperti biasa.
+class _AppScrollBehavior extends MaterialScrollBehavior {
+  const _AppScrollBehavior();
+
+  @override
+  Widget buildOverscrollIndicator(BuildContext context, Widget child, ScrollableDetails details) => child;
+}
+
 class CampusEscapeApp extends ConsumerWidget {
   const CampusEscapeApp({super.key});
 
@@ -32,6 +42,7 @@ class CampusEscapeApp extends ConsumerWidget {
       darkTheme: theme,
       themeMode: ThemeMode.dark,
       routerConfig: appRouter,
+      scrollBehavior: const _AppScrollBehavior(),
       // Di web & desktop (.exe), kunci lebar ke ukuran HP supaya layout
       // nggak melar. Di Android/iOS builder ini nggak ngapa-ngapain.
       builder: (context, child) {

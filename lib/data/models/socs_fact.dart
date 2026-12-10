@@ -69,7 +69,8 @@ abstract class CampusPhotos {
   ];
 }
 
-/// Logo resmi untuk peta & sertifikat (assets/images/logos/).
+/// Logo resmi untuk Landing, peta & sertifikat (assets/images/logos/).
+/// `binus.png` = logo BINUS UNIVERSITY versi bergaris silang.
 abstract class BrandLogos {
   static const String binus = 'assets/images/logos/binus.png';
   static const String himti = 'assets/images/logos/himti.png';

@@ -82,6 +82,8 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
       await Printing.layoutPdf(
         onLayout: (_) => CertificateService.build(_data()),
         name: 'Sertifikat Campus Escape',
+        // Kertas pratinjau ikut landscape, jadi tidak ada area putih kosong.
+        format: CertificateService.pageFormat,
       );
     } catch (e) {
       if (mounted) {
@@ -218,9 +220,11 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     Text(
-                      escaped
-                          ? 'Sertifikat sudah bisa diunduh. Kalau mau nilai lebih tinggi, selesaikan ruang bonus dulu.'
-                          : 'Sertifikat bisa diunduh kapan saja; predikatnya mengikuti jumlah ruang yang selesai.',
+                      allDone
+                          ? 'Semua ruangan selesai. Sertifikatmu siap diunduh.'
+                          : escaped
+                              ? 'Sertifikat sudah bisa diunduh. Kalau mau nilai lebih tinggi, selesaikan ruang bonus dulu.'
+                              : 'Sertifikat bisa diunduh kapan saja; predikatnya mengikuti jumlah ruang yang selesai.',
                       style: AppTypography.captionXs,
                     ),
                   ],
